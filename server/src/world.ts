@@ -2,7 +2,15 @@
 // are typed maps; systems are pure-ish functions over ID-sorted queries
 // (I6, I7, I8). The world owns the per-room seeded RNG (LAW 2).
 
-import type { Shard, Mote, Wave, Debris, Echo, PlayerId, TierNumber } from '../../shared/src/types.js';
+import type {
+  Shard,
+  Mote,
+  Wave,
+  Debris,
+  Echo,
+  PlayerId,
+  TierNumber,
+} from '../../shared/src/types.js';
 import { EntityId, Tick } from '../../shared/src/types.js';
 import { PCG32 } from '../../shared/src/rng.js';
 import { assert } from '../../shared/src/invariant.js';
@@ -91,9 +99,21 @@ export class World {
     const t = this.rng.nextFloat();
     const margin = SHARD_RADIUS_BY_TIER[1] + 8;
     const x =
-      edge === 0 ? margin + t * (ARENA_WIDTH - 2 * margin) : edge === 1 ? ARENA_WIDTH - margin : edge === 2 ? margin + t * (ARENA_WIDTH - 2 * margin) : margin;
+      edge === 0
+        ? margin + t * (ARENA_WIDTH - 2 * margin)
+        : edge === 1
+          ? ARENA_WIDTH - margin
+          : edge === 2
+            ? margin + t * (ARENA_WIDTH - 2 * margin)
+            : margin;
     const y =
-      edge === 0 ? margin : edge === 1 ? margin + t * (ARENA_HEIGHT - 2 * margin) : edge === 2 ? ARENA_HEIGHT - margin : margin + t * (ARENA_HEIGHT - 2 * margin);
+      edge === 0
+        ? margin
+        : edge === 1
+          ? margin + t * (ARENA_HEIGHT - 2 * margin)
+          : edge === 2
+            ? ARENA_HEIGHT - margin
+            : margin + t * (ARENA_HEIGHT - 2 * margin);
     const shard: Shard = {
       id: this.allocId(),
       playerId,
@@ -138,8 +158,18 @@ export class World {
     return wave;
   }
 
-  spawnDebris(pos: { x: number; y: number }, value: number, scatterVel: { x: number; y: number }): Debris {
-    const d: Debris = { id: this.allocId(), pos: { ...pos }, value, spawnTick: this.tick, scatterVel };
+  spawnDebris(
+    pos: { x: number; y: number },
+    value: number,
+    scatterVel: { x: number; y: number },
+  ): Debris {
+    const d: Debris = {
+      id: this.allocId(),
+      pos: { ...pos },
+      value,
+      spawnTick: this.tick,
+      scatterVel,
+    };
     this.debris.set(d.id, d);
     return d;
   }
@@ -150,7 +180,13 @@ export class World {
     owner: PlayerId,
     scatterVel: { x: number; y: number },
   ): Echo {
-    const e: Echo = { id: this.allocId(), pos: { ...pos }, value, spawnTick: this.tick, scatterVel };
+    const e: Echo = {
+      id: this.allocId(),
+      pos: { ...pos },
+      value,
+      spawnTick: this.tick,
+      scatterVel,
+    };
     this.echoes.set(e.id, e);
     this.echoOwners.set(e.id, owner);
     return e;
@@ -179,7 +215,7 @@ export class SpatialHash {
   private key(x: number, y: number): number {
     const cx = Math.floor(x / this.cellSize);
     const cy = Math.floor(y / this.cellSize);
-    return cx * 73856093 ^ (cy * 19349663);
+    return (cx * 73856093) ^ (cy * 19349663);
   }
 
   clear(): void {

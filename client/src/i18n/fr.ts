@@ -65,7 +65,7 @@ export const fr: I18nStrings = {
 
   ageGateTitle: 'Avant de jouer',
   ageGatePrompt: 'En quelle année êtes-vous né(e) ?',
-  ageGateUnder: "Vous pouvez jouer, mais les achats et pseudos ne sont pas disponibles",
+  ageGateUnder: 'Vous pouvez jouer, mais les achats et pseudos ne sont pas disponibles',
 
   connecting: 'Connexion…',
   reconnecting: 'Reconnexion…',

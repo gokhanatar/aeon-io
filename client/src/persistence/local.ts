@@ -125,8 +125,7 @@ export const setOnboardingFlags = (partial: Partial<OnboardingFlags>): void => {
 const EQUIPPED_COSMETIC_KEY = 'aeon.cosmetic.equipped';
 const isNumber = (v: unknown): v is number => typeof v === 'number';
 
-export const getEquippedCosmetic = (): number | null =>
-  readLocal(EQUIPPED_COSMETIC_KEY, isNumber);
+export const getEquippedCosmetic = (): number | null => readLocal(EQUIPPED_COSMETIC_KEY, isNumber);
 
 export const setEquippedCosmetic = (cosmeticId: number): void => {
   writeLocal(EQUIPPED_COSMETIC_KEY, cosmeticId);

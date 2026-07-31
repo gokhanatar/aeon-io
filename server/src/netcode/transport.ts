@@ -114,7 +114,11 @@ class Connection {
 }
 
 /** Wires one accepted WebSocket into the game (upgrade handler calls this). */
-export function handleConnection(ws: WebSocket, requestUrl: string | undefined, deps: TransportDeps): void {
+export function handleConnection(
+  ws: WebSocket,
+  requestUrl: string | undefined,
+  deps: TransportDeps,
+): void {
   const conn = new Connection(ws);
   conn.transition('HANDSHAKING');
   const spectator = deps.isSpectator(requestUrl);
@@ -324,7 +328,13 @@ function dispatch(
       if (conn.phase !== 'PLAYING' || !conn.member || !conn.room) return;
       const reported = conn.room.members.get(PlayerId(msg.reportedPlayerId));
       if (reported && !reported.isBot) {
-        handleReport(deps.db, conn.guestToken, reported.guestToken, conn.room.matchId, msg.reasonCode);
+        handleReport(
+          deps.db,
+          conn.guestToken,
+          reported.guestToken,
+          conn.room.matchId,
+          msg.reasonCode,
+        );
       }
       return;
     }

@@ -7,9 +7,19 @@ import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { openDb } from './persistence/db.js';
 import { seedCosmetics, allCosmetics } from './persistence/cosmetics.js';
-import { markInterruptedMatches, completeMatch, beginMatch, weeklyLeaderboard, sweepExpiredMatches } from './persistence/matches.js';
+import {
+  markInterruptedMatches,
+  weeklyLeaderboard,
+  sweepExpiredMatches,
+} from './persistence/matches.js';
 import { deleteAccount, ensureAccount, regenerateFriendCode } from './persistence/accounts.js';
-import { applyGrants, purchaseWithEcho, grantPremium, balanceOf, ownedCosmetics } from './persistence/economy.js';
+import {
+  purchaseWithEcho,
+  grantPremium,
+  balanceOf,
+  ownedCosmetics,
+} from './persistence/economy.js';
+import { persistMatchEnd } from './match-persist.js';
 import { sweepExpiredCrashes } from './persistence/crashes.js';
 import { loadBans } from './persistence/moderation.js';
 import { Matchmaker } from './matchmaker.js';
@@ -20,7 +30,15 @@ import { handleCrashIngest } from './crash/ingest.js';
 import { handleAdmin } from './admin/panel.js';
 import { handleReplayDownload, handleReplayViewer } from './replay/export.js';
 import { handleHealthz, handleReadyz, readiness } from './observability/health.js';
-import { registry, activePlayers, activeRooms, tickDuration, tickPanics, clipsDetected, currencyIn, currencyOut } from './observability/metrics.js';
+import {
+  registry,
+  activePlayers,
+  activeRooms,
+  tickDuration,
+  tickPanics,
+  clipsDetected,
+  currencyOut,
+} from './observability/metrics.js';
 import { log, logErr } from './observability/logging.js';
 import { installShutdown } from './lifecycle/shutdown.js';
 import { admitConnection } from './lifecycle/ratelimit-tier.js';
@@ -58,11 +76,11 @@ const matchmaker = new Matchmaker({
   },
   onTickDuration: (ms) => tickDuration.observe(ms / 1000),
   onEnd: (roomId, report) => {
-    persistMatchEnd(roomId, report);
+    onMatchEnd(roomId, report);
   },
 });
 
-function persistMatchEnd(roomId: number, report: RoomEndReport): void {
+function onMatchEnd(roomId: number, report: RoomEndReport): void {
   const span = startSpan('match.end', { roomId });
   try {
     const room = matchmaker.roomById(roomId);
@@ -71,36 +89,11 @@ function persistMatchEnd(roomId: number, report: RoomEndReport): void {
       if (member && !member.isBot) return member.guestToken;
       return guestTokensByPlayer.get(playerId) ?? null;
     };
-    beginMatch(db, report.matchId, Date.now() - report.durationMs);
-    const grantRows = report.grants
-      .map((g) => {
-        const token = tokenOf(g.player);
-        return token ? { ...g, guestToken: token } : null;
-      })
-      .filter((g): g is NonNullable<typeof g> => g !== null);
-    applyGrants(db, grantRows, report.matchId);
-    for (const g of grantRows) currencyIn.inc({ reason: g.reason }, g.amount);
-
-    const participants = report.outcomes
-      .map((o) => {
-        const token = tokenOf(o.player);
-        if (!token) return null;
-        const earned = report.grants
-          .filter((g) => g.player === o.player)
-          .reduce((s, g) => s + g.amount, 0);
-        return { guestToken: token, placement: o.placement, kills: o.kills, echoEarned: earned };
-      })
-      .filter((p): p is NonNullable<typeof p> => p !== null);
-    completeMatch(
-      db,
-      report.matchId,
-      report.durationMs,
-      report.winner !== null ? tokenOf(report.winner) : null,
-      report.replayBlob,
-      participants,
+    const result = persistMatchEnd(db, report, tokenOf, Date.now() - report.durationMs);
+    log.info(
+      { roomId, matchId: report.matchId, ...result, durationMs: report.durationMs },
+      'match.persisted',
     );
-  } catch (error) {
-    log.error({ error: error instanceof Error ? error.message : String(error) }, 'match.persist.failed');
   } finally {
     span.end();
   }
@@ -210,7 +203,9 @@ const httpServer = createServer((req, res) => {
   }
   if (path === '/.well-known/security.txt') {
     res.writeHead(200, { 'content-type': 'text/plain' });
-    res.end('Contact: mailto:security@aeon-io.example\nExpires: 2027-12-31T00:00:00Z\nPreferred-Languages: en\n');
+    res.end(
+      'Contact: mailto:security@aeon-io.example\nExpires: 2027-12-31T00:00:00Z\nPreferred-Languages: en\n',
+    );
     return;
   }
   if (path.startsWith('/admin')) {
@@ -262,11 +257,14 @@ setInterval(() => {
 }, TICK_MS / 2);
 
 // --- Daily retention sweep (privacy windows) ---
-setInterval(() => {
-  const swept = sweepExpiredMatches(db, Date.now());
-  const crashesSwept = sweepExpiredCrashes(db, Date.now());
-  if (swept + crashesSwept > 0) log.info({ swept, crashesSwept }, 'retention.sweep');
-}, 6 * 60 * 60 * 1000).unref();
+setInterval(
+  () => {
+    const swept = sweepExpiredMatches(db, Date.now());
+    const crashesSwept = sweepExpiredCrashes(db, Date.now());
+    if (swept + crashesSwept > 0) log.info({ swept, crashesSwept }, 'retention.sweep');
+  },
+  6 * 60 * 60 * 1000,
+).unref();
 
 httpServer.listen(PORT, () => {
   readiness.wsListening = true;

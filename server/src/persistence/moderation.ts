@@ -86,7 +86,12 @@ export function loadBans(db: Db): BanRecord[] {
 }
 
 /** Every admin action is audit-logged (STRIDE E). */
-export function auditAdminAction(db: Db, action: string, target: string | null, detail: string): void {
+export function auditAdminAction(
+  db: Db,
+  action: string,
+  target: string | null,
+  detail: string,
+): void {
   db.prepare(
     'INSERT INTO admin_audit (action, target, detail, created_at) VALUES (?, ?, ?, ?)',
   ).run(action, target, detail, new Date().toISOString());

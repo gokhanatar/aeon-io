@@ -2,7 +2,10 @@
 // interpolation delay, and a network-instability signal derived from
 // snapshot gap frequency.
 
-import { HIGH_LATENCY_THRESHOLD_MS, CLIENT_INTERP_DELAY_MS } from '../../../shared/src/constants.js';
+import {
+  HIGH_LATENCY_THRESHOLD_MS,
+  CLIENT_INTERP_DELAY_MS,
+} from '../../../shared/src/constants.js';
 
 const RTT_EMA_ALPHA = 0.2;
 const HIGH_LATENCY_INTERP_DELAY_MS = 200;

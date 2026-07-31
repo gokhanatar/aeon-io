@@ -8,7 +8,11 @@ import type { BanRegistry, BanKind } from '../anticheat/ban.js';
 import type { CheatEvidence } from '../anticheat/validator.js';
 import { log } from '../observability/logging.js';
 
-export function reviewReport(db: Db, reportId: number, outcome: 'dismissed' | 'warned' | 'banned'): void {
+export function reviewReport(
+  db: Db,
+  reportId: number,
+  outcome: 'dismissed' | 'warned' | 'banned',
+): void {
   resolveReport(db, reportId, outcome);
   auditAdminAction(db, 'report.review', String(reportId), outcome);
   log.info({ reportId, outcome }, 'admin.report.reviewed');

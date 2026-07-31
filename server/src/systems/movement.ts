@@ -30,10 +30,7 @@ export function movementSystem(world: World, inputs: ReadonlyMap<PlayerId, Movem
     shard.pos = next.pos;
     shard.vel = next.vel;
     if (!activeWaveEmitters.has(shard.playerId)) {
-      shard.pulseCharge = stepPulseCharge(
-        shard.pulseCharge,
-        PULSE_CHARGE_MS_BY_TIER[shard.tier],
-      );
+      shard.pulseCharge = stepPulseCharge(shard.pulseCharge, PULSE_CHARGE_MS_BY_TIER[shard.tier]);
     }
   }
 }

@@ -51,14 +51,14 @@ export const tr: I18nStrings = {
   privacyPolicy: 'Gizlilik Politikası',
 
   dailyQuests: 'Günlük Görevler',
-  questSurvive: '{count} maçta Kademe {tier}\'e ulaş',
+  questSurvive: "{count} maçta Kademe {tier}'e ulaş",
   questPulse: 'Kademe {tier}+ parçalara {count} NABIZ isabet ettir',
   questWin: 'Bir maç kazan',
   resetsIn: '{time} içinde sıfırlanır',
 
   consentTitle: 'Gizliliğiniz',
   consentNecessary: 'Zorunlu (her zaman açık): oyunun çalışmasını sağlar',
-  consentAnalytics: 'Analitik: ÆON\'u geliştirmemize yardımcı olur',
+  consentAnalytics: "Analitik: ÆON'u geliştirmemize yardımcı olur",
   consentPurchase: 'Satın Alma Takibi: kozmetik satın alımlarınızı hatırlar',
   accept: 'Kabul Et',
   decline: 'Reddet',

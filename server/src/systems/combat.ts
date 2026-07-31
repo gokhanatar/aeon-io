@@ -45,7 +45,12 @@ export function combatSystem(
       const growth = PULSE_GROWTH_PX_PER_TICK_BY_TIER[tier];
       const maxRadius = PULSE_MAX_RADIUS_BY_TIER[tier];
       const lifeTicks = Math.ceil(maxRadius / growth) + 4; // brief dissipation tail
-      world.spawnWave(shard, growth, lifeTicks, PULSE_LETHAL_TIER_BY_EMITTER_TIER[tier] as TierNumber);
+      world.spawnWave(
+        shard,
+        growth,
+        lifeTicks,
+        PULSE_LETHAL_TIER_BY_EMITTER_TIER[tier] as TierNumber,
+      );
       shard.pulseCharge = 0;
     }
   }

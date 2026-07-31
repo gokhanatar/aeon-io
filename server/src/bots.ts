@@ -69,8 +69,8 @@ export function decideBot(world: World, bot: BotBrain): BotDecision {
   // Aim error inversely proportional to skill (bracket-fair challenge).
   const err = (1 - bot.skill) * 80;
   const cursor = {
-    x: (best).x + (world.rng.nextFloat() * 2 - 1) * err,
-    y: (best).y + (world.rng.nextFloat() * 2 - 1) * err,
+    x: best.x + (world.rng.nextFloat() * 2 - 1) * err,
+    y: best.y + (world.rng.nextFloat() * 2 - 1) * err,
   };
 
   // Pulse: fire when charged and a lethal-tier target sits inside 70% of

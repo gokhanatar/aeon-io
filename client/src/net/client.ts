@@ -15,6 +15,16 @@ import { MessageType, encode, decode } from '../../../shared/src/protocol.js';
 import { PROTOCOL_VERSION } from '../../../shared/src/constants.js';
 import type { Vec2 } from '../../../shared/src/types.js';
 
+// e2e/global.d.ts (outside this package's tsconfig `include`) declares
+// `window.__aeonSocket` for reconnect-flow specs; mirrored here so this
+// module type-checks standalone while remaining structurally identical to
+// that ambient contract.
+declare global {
+  interface Window {
+    __aeonSocket?: WebSocket;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Entity store
 // ---------------------------------------------------------------------------
@@ -97,9 +107,11 @@ const applyFullWave = (w: WaveFull): WaveEntity => ({
   lethalTier: w.lethalTier,
 });
 
-/** Replaces the entity store entirely from a SERVER_SNAPSHOT_FULL. */
+/** Replaces the entity store entirely from a SERVER_SNAPSHOT_FULL. The
+ *  existing store is intentionally discarded (not mutated) — a full
+ *  snapshot is a wholesale replacement, not a patch. */
 export const applyFullSnapshot = (
-  store: EntityStore,
+  _existing: EntityStore,
   msg: ServerSnapshotFullMessage,
 ): EntityStore => {
   const next = emptyStore();
@@ -159,7 +171,10 @@ export const applyDeltaSnapshot = (
     }
   }
 
-  const applyPointDelta = (map: Map<number, PointEntity>, d: { entityId: number; pos?: Vec2; value?: number }): void => {
+  const applyPointDelta = (
+    map: Map<number, PointEntity>,
+    d: { entityId: number; pos?: Vec2; value?: number },
+  ): void => {
     if (d.value === 0) {
       map.delete(d.entityId);
       return;

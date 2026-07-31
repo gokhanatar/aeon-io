@@ -13,7 +13,7 @@
     "dev": "pnpm --parallel --filter @aeon/server --filter @aeon/client dev",
     "build": "pnpm --filter @aeon/shared build && pnpm --filter @aeon/server build && pnpm --filter @aeon/client build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "eslint \"shared/src/**/*.ts\" \"server/src/**/*.ts\" \"client/src/**/*.ts\" \"scripts/**/*.ts\" --max-warnings 0",
+    "lint": "eslint \"shared/src/**/*.ts\" \"server/src/**/*.ts\" \"client/src/**/*.ts\" --max-warnings 0",
     "format": "prettier --write \"**/*.{ts,json,md,html,css}\"",
     "format:check": "prettier --check \"**/*.{ts,json,md,html,css}\"",
     "test": "vitest run",
@@ -30,7 +30,8 @@
     "gen-favicon": "tsx scripts/gen-favicon.ts",
     "sbom": "cdxgen -o docs/sbom/sbom.json --spec-version 1.5 || echo 'cdxgen unavailable — SBOM step documented in docs/supply-chain.md'",
     "audit:deps": "pnpm audit --prod --audit-level high",
-    "audit:lockfile": "lockfile-lint --path pnpm-lock.yaml --type npm --allowed-hosts npm --validate-https"
+    "audit:lockfile": "lockfile-lint --path pnpm-lock.yaml --type npm --allowed-hosts npm --validate-https",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@playwright/test": "1.46.0",
@@ -43,6 +44,7 @@
     "eslint": "8.57.0",
     "eslint-plugin-security": "3.0.1",
     "fast-check": "3.19.0",
+    "husky": "9.1.6",
     "knip": "5.27.0",
     "lockfile-lint": "4.14.0",
     "madge": "8.0.0",

@@ -51,10 +51,7 @@ export class BanRegistry {
 
 /** Escalation policy: repeated validator evidence escalates shadow → hard.
  *  Pure decision function — callers persist + log. */
-export function decideEscalation(
-  existing: BanKind | null,
-  evidenceCount: number,
-): BanKind | null {
+export function decideEscalation(existing: BanKind | null, evidenceCount: number): BanKind | null {
   if (existing === 'hard') return null; // terminal
   if (evidenceCount >= 20) return 'hard';
   if (evidenceCount >= 5) return existing === 'shadow' ? null : 'shadow';

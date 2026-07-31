@@ -38,7 +38,12 @@ export function collisionSystem(world: World): void {
         if (mote && circlesOverlap(shard.pos, r, mote.pos, MOTE_PICKUP_RADIUS)) {
           shard.aether = Math.min(65535, shard.aether + mote.value);
           shard.tier = tierForAether(shard.aether);
-          world.pickups.push({ player: shard.playerId, kind: 'mote', value: mote.value, tick: world.tick });
+          world.pickups.push({
+            player: shard.playerId,
+            kind: 'mote',
+            value: mote.value,
+            tick: world.tick,
+          });
           world.despawn(id);
           moteIds.delete(id);
         }
@@ -47,7 +52,12 @@ export function collisionSystem(world: World): void {
         if (d && circlesOverlap(shard.pos, r, d.pos, MOTE_PICKUP_RADIUS)) {
           shard.aether = Math.min(65535, shard.aether + d.value);
           shard.tier = tierForAether(shard.aether);
-          world.pickups.push({ player: shard.playerId, kind: 'debris', value: d.value, tick: world.tick });
+          world.pickups.push({
+            player: shard.playerId,
+            kind: 'debris',
+            value: d.value,
+            tick: world.tick,
+          });
           world.despawn(id);
           debrisIds.delete(id);
         }
@@ -55,8 +65,17 @@ export function collisionSystem(world: World): void {
         const e = world.echoes.get(id);
         const owner = world.echoOwners.get(id);
         // Echo floaters credit only their owner (economy closure, D-007).
-        if (e && owner === shard.playerId && circlesOverlap(shard.pos, r, e.pos, MOTE_PICKUP_RADIUS)) {
-          world.pickups.push({ player: shard.playerId, kind: 'echo', value: e.value, tick: world.tick });
+        if (
+          e &&
+          owner === shard.playerId &&
+          circlesOverlap(shard.pos, r, e.pos, MOTE_PICKUP_RADIUS)
+        ) {
+          world.pickups.push({
+            player: shard.playerId,
+            kind: 'echo',
+            value: e.value,
+            tick: world.tick,
+          });
           world.despawn(id);
           echoIds.delete(id);
         }

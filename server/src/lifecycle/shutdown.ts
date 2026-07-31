@@ -44,7 +44,10 @@ export function installShutdown(
 
   // I37/I38 — no silent async failures at the process level.
   process.on('unhandledRejection', (reason) => {
-    log.error({ reason: reason instanceof Error ? reason.message : String(reason) }, 'unhandled.rejection');
+    log.error(
+      { reason: reason instanceof Error ? reason.message : String(reason) },
+      'unhandled.rejection',
+    );
   });
   process.on('uncaughtException', (error) => {
     log.fatal({ error: error.message, stack: error.stack }, 'uncaught.exception');

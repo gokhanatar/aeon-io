@@ -131,7 +131,13 @@ export class Effects {
       ctx.globalAlpha = alpha;
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.arc(p.x - camera.x + camera.shakeX, p.y - camera.y + camera.shakeY, p.size, 0, Math.PI * 2);
+      ctx.arc(
+        p.x - camera.x + camera.shakeX,
+        p.y - camera.y + camera.shakeY,
+        p.size,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
     ctx.globalAlpha = 1;

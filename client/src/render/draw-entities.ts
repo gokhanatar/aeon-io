@@ -2,14 +2,14 @@
 // wave rings, orbit-dot cosmetics). Free functions rather than Renderer
 // methods so canvas.ts stays focused on frame orchestration.
 
-import type { PALETTE } from './palette.js';
+import type { ActivePalette } from './palette.js';
 import { pathRegularPolygon, pathShard, withGlow } from './sdf.js';
 import { cosmeticStyle } from './cosmetics.js';
 import type { Trails } from './trail.js';
 import type { CameraState } from './camera.js';
 import type { RenderPoint, RenderShard, RenderWave } from './types.js';
 
-type Palette = typeof PALETTE;
+type Palette = ActivePalette;
 
 const MOTE_BOB_HZ = 0.002;
 
@@ -97,7 +97,13 @@ export const drawMotes = (
     const bob = Math.sin(clockMs * MOTE_BOB_HZ + m.id) * 2;
     const r = 3 + Math.min(3, m.value / 4);
     ctx.beginPath();
-    ctx.arc(m.x - camera.x + camera.shakeX, m.y - camera.y + camera.shakeY + bob, r, 0, Math.PI * 2);
+    ctx.arc(
+      m.x - camera.x + camera.shakeX,
+      m.y - camera.y + camera.shakeY + bob,
+      r,
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
   }
   ctx.restore();

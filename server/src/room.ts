@@ -15,12 +15,13 @@ import { computeLeaderboard } from './systems/leaderboard.js';
 import { ClipDetector, type ClipEvent } from './systems/clip-detector.js';
 import { computeMatchGrants, type EchoGrant, type MatchOutcome } from './systems/economy.js';
 import { InputBuffer } from './netcode/input.js';
+import { ClientSnapshotState, buildFull, buildDelta } from './netcode/snapshot.js';
 import {
-  ClientSnapshotState,
-  buildFull,
-  buildDelta,
-} from './netcode/snapshot.js';
-import { freshReconciliationStats, nextSnapshotSeq, recordAck, type ReconciliationStats } from './netcode/reconciliation.js';
+  freshReconciliationStats,
+  nextSnapshotSeq,
+  recordAck,
+  type ReconciliationStats,
+} from './netcode/reconciliation.js';
 import { MatchAuditor } from './anticheat/audit.js';
 import { createBot, decideBot, type BotBrain } from './bots.js';
 import { encode, MessageType } from '../../shared/src/protocol.js';
@@ -169,7 +170,10 @@ export class Room {
         matchId: this.matchId,
         roomSeed: this.seed,
         playerCount: this.playerCount(),
-        matchEndUTC: this.matchStartUtc > 0 ? this.matchStartUtc + MATCH_DURATION_MS : Date.now() + MATCH_DURATION_MS,
+        matchEndUTC:
+          this.matchStartUtc > 0
+            ? this.matchStartUtc + MATCH_DURATION_MS
+            : Date.now() + MATCH_DURATION_MS,
       }),
     );
   }
@@ -412,7 +416,10 @@ export class Room {
 
   private finishMatch(): void {
     const rows = computeLeaderboard(this.world, this.spawnTicks);
-    const winner = rows.length > 0 && (rows[0] as { alive: boolean }).alive ? (rows[0] as { playerId: PlayerId }).playerId : null;
+    const winner =
+      rows.length > 0 && (rows[0] as { alive: boolean }).alive
+        ? (rows[0] as { playerId: PlayerId }).playerId
+        : null;
 
     const outcomes: RoomEndReport['outcomes'] = [];
     rows.forEach((row, index) => {

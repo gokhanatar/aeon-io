@@ -12,7 +12,8 @@ declare const __BUILD_TIME_UTC__: string;
  *  (same-origin, proxied by Caddy/Vite dev proxy), or VITE_AEON_WS when
  *  explicitly configured (e.g. pointing at a non-default server). */
 export const serverWsUrl = (): string => {
-  const configured: string | undefined = import.meta.env['VITE_AEON_WS'];
+  const raw: unknown = import.meta.env['VITE_AEON_WS'];
+  const configured = typeof raw === 'string' ? raw : undefined;
   return configured !== undefined && configured.length > 0 ? configured : '/ws';
 };
 

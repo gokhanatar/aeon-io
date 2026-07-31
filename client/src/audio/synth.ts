@@ -81,7 +81,18 @@ const buildVoices = async (): Promise<Voices> => {
   const masterLimiter = new Tone.Limiter(-1).toDestination();
   Tone.Destination.chain(masterLimiter);
 
-  return { kick, pluck, swellFilter, swell, mallet, noiseFilter, noise, pad, subBass, masterLimiter };
+  return {
+    kick,
+    pluck,
+    swellFilter,
+    swell,
+    mallet,
+    noiseFilter,
+    noise,
+    pad,
+    subBass,
+    masterLimiter,
+  };
 };
 
 /** Lazily creates (once) and returns the shared instrument voice set.

@@ -15,7 +15,7 @@ import {
 const MOTE_DESPAWN_TICKS = MOTE_DESPAWN_MS / TICK_MS;
 const DEBRIS_DESPAWN_TICKS = DEBRIS_DESPAWN_MS / TICK_MS;
 const ECHO_DESPAWN_TICKS = ECHO_DESPAWN_MS / TICK_MS;
-const TICKS_PER_MOTE_SPAWN = Math.round((60_000 / MOTES_PER_MINUTE) / TICK_MS); // 20
+const TICKS_PER_MOTE_SPAWN = Math.round(60_000 / MOTES_PER_MINUTE / TICK_MS); // 20
 
 /** Advances scatter physics, expires stale entities, replenishes motes. */
 export function decaySystem(world: World): void {

@@ -22,12 +22,7 @@ export function assert(
   }
 }
 
-export function assertEq<T>(
-  a: T,
-  b: T,
-  invariantId: string,
-  ctx?: Record<string, unknown>,
-): void {
+export function assertEq<T>(a: T, b: T, invariantId: string, ctx?: Record<string, unknown>): void {
   assert(a === b, invariantId, { a, b, ...ctx });
 }
 

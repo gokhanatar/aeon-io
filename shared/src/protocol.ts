@@ -8,11 +8,7 @@
 import type { Vec2 } from './types.js';
 import type { Result } from './result.js';
 import { ok, err } from './result.js';
-import {
-  PROTOCOL_VERSION,
-  MAX_INBOUND_MSG_BYTES,
-  MAX_OUTBOUND_MSG_BYTES,
-} from './constants.js';
+import { PROTOCOL_VERSION, MAX_INBOUND_MSG_BYTES, MAX_OUTBOUND_MSG_BYTES } from './constants.js';
 
 export enum MessageType {
   // Client → Server (0x10-0x1F)
@@ -656,7 +652,10 @@ class Reader {
     if (!this.need(16)) return '0'.repeat(32);
     let s = '';
     for (let i = 0; i < 16; i++) {
-      s += this.view.getUint8(this.off + i).toString(16).padStart(2, '0');
+      s += this.view
+        .getUint8(this.off + i)
+        .toString(16)
+        .padStart(2, '0');
     }
     this.off += 16;
     return s;
@@ -739,7 +738,13 @@ export function decode(buf: Uint8Array): Result<AnyMessage, DecodeError> {
       const guestToken = r.hex16();
       const localeLen = r.u8();
       const locale = r.str(localeLen);
-      msg = { type: MessageType.CLIENT_HELLO, protocolVersion, clientBuildHash, guestToken, locale };
+      msg = {
+        type: MessageType.CLIENT_HELLO,
+        protocolVersion,
+        clientBuildHash,
+        guestToken,
+        locale,
+      };
       break;
     }
     case MessageType.CLIENT_JOIN: {
@@ -910,7 +915,13 @@ export function decode(buf: Uint8Array): Result<AnyMessage, DecodeError> {
       const placementRank = r.u16();
       const echoesEarned = r.u32();
       const durationMs = r.u32();
-      msg = { type: MessageType.SERVER_MATCH_END, matchId, placementRank, echoesEarned, durationMs };
+      msg = {
+        type: MessageType.SERVER_MATCH_END,
+        matchId,
+        placementRank,
+        echoesEarned,
+        durationMs,
+      };
       break;
     }
     case MessageType.SERVER_KILL_FEED: {

@@ -10,9 +10,7 @@ test.describe('mobile', () => {
     'touch-only flow; runs under Mobile Chrome / Mobile Safari projects',
   );
 
-  test('touch-tap PLAY, touch-drag moves cursor, pulse-zone tap fires pulse', async ({
-    page,
-  }) => {
+  test('touch-tap PLAY, touch-drag moves cursor, pulse-zone tap fires pulse', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /play/i }).tap();
 

@@ -1,0 +1,12 @@
+# ÆON v5 — pre-commit gate (LAW 19): lint + typecheck + placeholder scan +
+# fast unit tests. A commit with TODO/FIXME/HACK/XXX in source is rejected.
+
+if git diff --cached --name-only | grep -E '\.(ts|tsx)$' >/dev/null; then
+  if git diff --cached -U0 -- '*.ts' | grep -E '^\+.*\b(TODO|FIXME|HACK|XXX)\b' >/dev/null; then
+    echo 'pre-commit: TODO/FIXME/HACK/XXX found in staged changes (LAW 19). Commit rejected.'
+    exit 1
+  fi
+  pnpm typecheck || exit 1
+  pnpm lint || exit 1
+  pnpm vitest run shared/tests --silent || exit 1
+fi

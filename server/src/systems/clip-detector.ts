@@ -55,23 +55,48 @@ export class ClipDetector {
       this.streaks.set(kill.victim, 0);
 
       if (ticks.length >= 2) {
-        out.push({ player: kill.killer, kind: 'multikill', kindCode: CLIP_KIND.multikill, tick: world.tick });
+        out.push({
+          player: kill.killer,
+          kind: 'multikill',
+          kindCode: CLIP_KIND.multikill,
+          tick: world.tick,
+        });
       }
       if (streak === STREAK_THRESHOLD) {
-        out.push({ player: kill.killer, kind: 'streak', kindCode: CLIP_KIND.streak, tick: world.tick });
+        out.push({
+          player: kill.killer,
+          kind: 'streak',
+          kindCode: CLIP_KIND.streak,
+          tick: world.tick,
+        });
       }
       if (MATCH_DURATION_MS - matchElapsedMs <= LAST_SECOND_WINDOW_MS) {
-        out.push({ player: kill.killer, kind: 'lastsecond', kindCode: CLIP_KIND.lastsecond, tick: world.tick });
+        out.push({
+          player: kill.killer,
+          kind: 'lastsecond',
+          kindCode: CLIP_KIND.lastsecond,
+          tick: world.tick,
+        });
       }
       // Giant-slayer: beating the previous round's #1 (shareable moment #8).
       if (this.previousTopPlayer !== null && kill.victim === this.previousTopPlayer) {
-        out.push({ player: kill.killer, kind: 'giantslayer', kindCode: CLIP_KIND.giantslayer, tick: world.tick });
+        out.push({
+          player: kill.killer,
+          kind: 'giantslayer',
+          kindCode: CLIP_KIND.giantslayer,
+          tick: world.tick,
+        });
       }
       // Comeback: killer is the smallest alive tier and killed a larger tier
       // (HP-less design: "tier disadvantage kill" is ÆON's comeback form).
       const killerShard = world.shardByPlayer(kill.killer);
       if (killerShard && killerShard.tier < kill.victimTier) {
-        out.push({ player: kill.killer, kind: 'comeback', kindCode: CLIP_KIND.comeback, tick: world.tick });
+        out.push({
+          player: kill.killer,
+          kind: 'comeback',
+          kindCode: CLIP_KIND.comeback,
+          tick: world.tick,
+        });
       }
     }
     return out;

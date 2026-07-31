@@ -9,6 +9,7 @@
  * multi-region override point without requiring any code change.
  */
 export const defaultServerRegion = (): string => {
-  const configured: string | undefined = import.meta.env['VITE_AEON_REGION'];
+  const raw: unknown = import.meta.env['VITE_AEON_REGION'];
+  const configured = typeof raw === 'string' ? raw : undefined;
   return configured !== undefined && configured.length > 0 ? configured : 'EU';
 };

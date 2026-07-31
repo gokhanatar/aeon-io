@@ -6,7 +6,11 @@ import type { Db } from './db.js';
 import type { EchoGrant } from '../systems/economy.js';
 
 /** Applies match grants atomically: ledger rows + balance updates. */
-export function applyGrants(db: Db, grants: readonly (EchoGrant & { guestToken: string })[], matchId: string): void {
+export function applyGrants(
+  db: Db,
+  grants: readonly (EchoGrant & { guestToken: string })[],
+  matchId: string,
+): void {
   const insert = db.prepare(
     'INSERT INTO echo_ledger (guest_token, amount, reason, detail, match_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   );
@@ -38,34 +42,36 @@ export function purchaseWithEcho(
   guestToken: string,
   cosmeticId: number,
 ): { ok: true; newBalance: number } | { ok: false; error: PurchaseError } {
-  const run = db.transaction((): { ok: true; newBalance: number } | { ok: false; error: PurchaseError } => {
-    const cosmetic = db
-      .prepare("SELECT echo_cost FROM cosmetics WHERE id = ? AND tier = 'earned'")
-      .get(cosmeticId) as { echo_cost: number } | undefined;
-    if (!cosmetic) return { ok: false, error: 'not-purchasable' };
-    const owned = db
-      .prepare('SELECT 1 FROM account_cosmetics WHERE guest_token = ? AND cosmetic_id = ?')
-      .get(guestToken, cosmeticId);
-    if (owned) return { ok: false, error: 'already-owned' };
-    const account = db
-      .prepare('SELECT echo_balance FROM accounts WHERE guest_token = ? AND deleted_at IS NULL')
-      .get(guestToken) as { echo_balance: number } | undefined;
-    if (!account) return { ok: false, error: 'no-account' };
-    if (account.echo_balance < cosmetic.echo_cost) return { ok: false, error: 'insufficient' };
+  const run = db.transaction(
+    (): { ok: true; newBalance: number } | { ok: false; error: PurchaseError } => {
+      const cosmetic = db
+        .prepare("SELECT echo_cost FROM cosmetics WHERE id = ? AND tier = 'earned'")
+        .get(cosmeticId) as { echo_cost: number } | undefined;
+      if (!cosmetic) return { ok: false, error: 'not-purchasable' };
+      const owned = db
+        .prepare('SELECT 1 FROM account_cosmetics WHERE guest_token = ? AND cosmetic_id = ?')
+        .get(guestToken, cosmeticId);
+      if (owned) return { ok: false, error: 'already-owned' };
+      const account = db
+        .prepare('SELECT echo_balance FROM accounts WHERE guest_token = ? AND deleted_at IS NULL')
+        .get(guestToken) as { echo_balance: number } | undefined;
+      if (!account) return { ok: false, error: 'no-account' };
+      if (account.echo_balance < cosmetic.echo_cost) return { ok: false, error: 'insufficient' };
 
-    const now = new Date().toISOString();
-    db.prepare('UPDATE accounts SET echo_balance = echo_balance - ? WHERE guest_token = ?').run(
-      cosmetic.echo_cost,
-      guestToken,
-    );
-    db.prepare(
-      'INSERT INTO echo_ledger (guest_token, amount, reason, detail, match_id, created_at) VALUES (?, ?, ?, ?, NULL, ?)',
-    ).run(guestToken, -cosmetic.echo_cost, 'purchase', `cosmetic=${cosmeticId}`, now);
-    db.prepare(
-      "INSERT INTO account_cosmetics (guest_token, cosmetic_id, acquired_at, acquired_via) VALUES (?, ?, ?, 'echo')",
-    ).run(guestToken, cosmeticId, now);
-    return { ok: true, newBalance: account.echo_balance - cosmetic.echo_cost };
-  });
+      const now = new Date().toISOString();
+      db.prepare('UPDATE accounts SET echo_balance = echo_balance - ? WHERE guest_token = ?').run(
+        cosmetic.echo_cost,
+        guestToken,
+      );
+      db.prepare(
+        'INSERT INTO echo_ledger (guest_token, amount, reason, detail, match_id, created_at) VALUES (?, ?, ?, ?, NULL, ?)',
+      ).run(guestToken, -cosmetic.echo_cost, 'purchase', `cosmetic=${cosmeticId}`, now);
+      db.prepare(
+        "INSERT INTO account_cosmetics (guest_token, cosmetic_id, acquired_at, acquired_via) VALUES (?, ?, ?, 'echo')",
+      ).run(guestToken, cosmeticId, now);
+      return { ok: true, newBalance: account.echo_balance - cosmetic.echo_cost };
+    },
+  );
   return run();
 }
 
@@ -91,15 +97,23 @@ export function grantMilestone(db: Db, guestToken: string, cosmeticId: number): 
 export function ownedCosmetics(db: Db, guestToken: string): number[] {
   return (
     db
-      .prepare('SELECT cosmetic_id FROM account_cosmetics WHERE guest_token = ? ORDER BY cosmetic_id')
+      .prepare(
+        'SELECT cosmetic_id FROM account_cosmetics WHERE guest_token = ? ORDER BY cosmetic_id',
+      )
       .all(guestToken) as { cosmetic_id: number }[]
   ).map((r) => r.cosmetic_id);
 }
 
 /** Quest progress persistence keyed by (token, utcDay, questId). */
-export function questRowsFor(db: Db, guestToken: string, utcDay: number): Map<string, { progress: number; claimed: boolean }> {
+export function questRowsFor(
+  db: Db,
+  guestToken: string,
+  utcDay: number,
+): Map<string, { progress: number; claimed: boolean }> {
   const rows = db
-    .prepare('SELECT quest_id, progress, claimed FROM quest_progress WHERE guest_token = ? AND utc_day = ?')
+    .prepare(
+      'SELECT quest_id, progress, claimed FROM quest_progress WHERE guest_token = ? AND utc_day = ?',
+    )
     .all(guestToken, utcDay) as { quest_id: string; progress: number; claimed: number }[];
   return new Map(rows.map((r) => [r.quest_id, { progress: r.progress, claimed: r.claimed === 1 }]));
 }

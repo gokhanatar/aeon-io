@@ -12,7 +12,12 @@ export interface FutureAdapter {
 }
 
 export const FUTURE_ADAPTERS: readonly FutureAdapter[] = [
-  { id: 'paypal', regions: ['GLOBAL'], currencies: ['USD', 'EUR', 'GBP'], method: 'Account / Card' },
+  {
+    id: 'paypal',
+    regions: ['GLOBAL'],
+    currencies: ['USD', 'EUR', 'GBP'],
+    method: 'Account / Card',
+  },
   { id: 'alipay', regions: ['CN'], currencies: ['CNY'], method: 'QR / App' },
   { id: 'wechat', regions: ['CN'], currencies: ['CNY'], method: 'QR / App' },
   { id: 'pix', regions: ['BR'], currencies: ['BRL'], method: 'Instant transfer' },

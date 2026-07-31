@@ -13,19 +13,20 @@ const arbTier = fc.integer({ min: 1, max: 6 }) as fc.Arbitrary<TierNumber>;
 describe('physics properties (property)', () => {
   it('I1: position stays within the arena AABB for any input', () => {
     fc.assert(
-      fc.property(arbCoordX, arbCoordY, arbVel, arbVel, arbCoordX, arbCoordY, arbTier, (
-        px,
-        py,
-        vx,
-        vy,
-        cx,
-        cy,
-        tier,
-      ) => {
-        let s = { pos: { x: px, y: py }, vel: { x: vx, y: vy } };
-        for (let t = 0; t < 10; t++) s = stepShard(s, { x: cx, y: cy }, tier);
-        return s.pos.x >= 0 && s.pos.x <= ARENA_WIDTH && s.pos.y >= 0 && s.pos.y <= ARENA_HEIGHT;
-      }),
+      fc.property(
+        arbCoordX,
+        arbCoordY,
+        arbVel,
+        arbVel,
+        arbCoordX,
+        arbCoordY,
+        arbTier,
+        (px, py, vx, vy, cx, cy, tier) => {
+          let s = { pos: { x: px, y: py }, vel: { x: vx, y: vy } };
+          for (let t = 0; t < 10; t++) s = stepShard(s, { x: cx, y: cy }, tier);
+          return s.pos.x >= 0 && s.pos.x <= ARENA_WIDTH && s.pos.y >= 0 && s.pos.y <= ARENA_HEIGHT;
+        },
+      ),
       { numRuns: 1000 },
     );
   });
@@ -43,19 +44,20 @@ describe('physics properties (property)', () => {
 
   it('I3: no NaN / Infinity ever appears in state', () => {
     fc.assert(
-      fc.property(arbCoordX, arbCoordY, arbVel, arbVel, arbCoordX, arbCoordY, arbTier, (
-        px,
-        py,
-        vx,
-        vy,
-        cx,
-        cy,
-        tier,
-      ) => {
-        let s = { pos: { x: px, y: py }, vel: { x: vx, y: vy } };
-        for (let t = 0; t < 10; t++) s = stepShard(s, { x: cx, y: cy }, tier);
-        return [s.pos.x, s.pos.y, s.vel.x, s.vel.y].every(Number.isFinite);
-      }),
+      fc.property(
+        arbCoordX,
+        arbCoordY,
+        arbVel,
+        arbVel,
+        arbCoordX,
+        arbCoordY,
+        arbTier,
+        (px, py, vx, vy, cx, cy, tier) => {
+          let s = { pos: { x: px, y: py }, vel: { x: vx, y: vy } };
+          for (let t = 0; t < 10; t++) s = stepShard(s, { x: cx, y: cy }, tier);
+          return [s.pos.x, s.pos.y, s.vel.x, s.vel.y].every(Number.isFinite);
+        },
+      ),
       { numRuns: 1000 },
     );
   });

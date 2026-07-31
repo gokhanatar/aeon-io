@@ -1,12 +1,7 @@
 // ÆON v5 — protocol round-trip for every message type + rejection paths
 // (I9, I10, I11, I12; DoD #25, #233, #234).
 import { describe, it, expect } from 'vitest';
-import {
-  MessageType,
-  encode,
-  decode,
-  type AnyMessage,
-} from '../src/protocol.js';
+import { MessageType, encode, decode, type AnyMessage } from '../src/protocol.js';
 import { PROTOCOL_VERSION, MAX_INBOUND_MSG_BYTES } from '../src/constants.js';
 
 const f32 = Math.fround;
@@ -58,7 +53,10 @@ const samples: AnyMessage[] = [
       { entityId: 2, alive: false },
       { entityId: 3, pos: { x: f32(1.5), y: f32(2.5) } },
     ],
-    motes: [{ entityId: 10, pos: { x: f32(5), y: f32(6) }, value: 7 }, { entityId: 11, value: 2 }],
+    motes: [
+      { entityId: 10, pos: { x: f32(5), y: f32(6) }, value: 7 },
+      { entityId: 11, value: 2 },
+    ],
     waves: [{ entityId: 20, center: { x: f32(50), y: f32(60) }, radius: f32(88.5), lethalTier: 3 }],
     debris: [{ entityId: 30, pos: { x: f32(7), y: f32(8) }, value: 9 }],
     echoes: [{ entityId: 40, value: 1 }],

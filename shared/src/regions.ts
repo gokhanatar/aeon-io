@@ -19,26 +19,84 @@ export interface RegionInfo {
 // Tier-1 (≤80ms one-way, smooth): EU west/east, UK, North Africa, Middle East.
 const TIER_1_CODES = [
   // EU member states
-  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
-  'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
-  'SI', 'ES', 'SE',
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IE',
+  'IT',
+  'LV',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
   // UK
   'GB',
   // North Africa
-  'EG', 'LY', 'TN', 'DZ', 'MA', 'SD',
+  'EG',
+  'LY',
+  'TN',
+  'DZ',
+  'MA',
+  'SD',
   // Middle East
-  'AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IL', 'JO', 'LB', 'IQ', 'IR', 'YE',
+  'AE',
+  'SA',
+  'QA',
+  'KW',
+  'BH',
+  'OM',
+  'IL',
+  'JO',
+  'LB',
+  'IQ',
+  'IR',
+  'YE',
 ] as const;
 
 // Tier-2 (80-150ms, mild prediction artifacts): US, CA, Central Africa,
 // India, Southeast Asia, Brazil.
 const TIER_2_CODES = [
-  'US', 'CA',
+  'US',
+  'CA',
   // Central Africa
-  'CD', 'CG', 'CM', 'CF', 'GA', 'GQ', 'TD', 'AO',
+  'CD',
+  'CG',
+  'CM',
+  'CF',
+  'GA',
+  'GQ',
+  'TD',
+  'AO',
   'IN',
   // Southeast Asia
-  'ID', 'MY', 'PH', 'SG', 'TH', 'VN', 'MM', 'KH', 'LA', 'BN', 'TL',
+  'ID',
+  'MY',
+  'PH',
+  'SG',
+  'TH',
+  'VN',
+  'MM',
+  'KH',
+  'LA',
+  'BN',
+  'TL',
   'BR',
 ] as const;
 
@@ -54,7 +112,11 @@ const TIER_MAP: ReadonlyMap<string, RegionTier> = new Map([
 
 /** Full region table for every code we classify; unknown codes default to Tier 4 at lookup time. */
 export const REGION_TIERS: readonly RegionInfo[] = Array.from(TIER_MAP.entries()).map(
-  ([code, tier]) => ({ code, tier, lagCompMs: tier === 3 ? LAG_COMP_WINDOW_HIGH_LATENCY_MS : LAG_COMP_WINDOW_MS }),
+  ([code, tier]) => ({
+    code,
+    tier,
+    lagCompMs: tier === 3 ? LAG_COMP_WINDOW_HIGH_LATENCY_MS : LAG_COMP_WINDOW_MS,
+  }),
 );
 
 /** Resolves an ISO-3166 alpha-2 country code to its RTT tier; unknown/pacific-island codes are Tier 4. */

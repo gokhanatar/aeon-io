@@ -57,8 +57,17 @@ export class InputPump {
     }
   }
 
+  private lastWorld: Vec2 = { x: 0, y: 0 };
+
+  /** The most recent world-space cursor sent to the server — the exact value
+   *  the predictor must replay against (LAW 2: same inputs both sides). */
+  get lastWorldCursor(): Vec2 {
+    return this.lastWorld;
+  }
+
   private tick(): void {
     const cursor = this.deps.screenToWorld(this.screenCursor);
+    this.lastWorld = cursor;
     const buttons = this.pulsePulsePending ? BUTTON_PULSE_BIT : 0;
     this.pulsePulsePending = false;
     this.seq += 1;

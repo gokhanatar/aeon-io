@@ -80,12 +80,19 @@ export function createStripeStub(): PaymentProvider {
         return err({ kind: 'unavailable-in-region', detail: `region ${input.region} is gated` });
       }
       if (!Number.isInteger(input.cosmeticId) || input.cosmeticId < 1 || input.cosmeticId > 30) {
-        return err({ kind: 'invalid-item', detail: `cosmeticId ${input.cosmeticId} is out of range` });
+        return err({
+          kind: 'invalid-item',
+          detail: `cosmeticId ${input.cosmeticId} is out of range`,
+        });
       }
 
       sessionCounter += 1;
       const sessionId = `sess_${sessionCounter}`;
-      sessions.set(sessionId, { cosmeticId: input.cosmeticId, region: input.region, confirmed: false });
+      sessions.set(sessionId, {
+        cosmeticId: input.cosmeticId,
+        region: input.region,
+        confirmed: false,
+      });
 
       await new Promise((r) => setTimeout(r, STRIPE_SIMULATED_DELAY_MS));
 

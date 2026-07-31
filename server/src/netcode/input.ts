@@ -59,7 +59,10 @@ export class InputBuffer {
     pulsePressed: boolean;
     accelMultiplier: number;
   } | null {
-    const latest = this.inputs.length > 0 ? (this.inputs[this.inputs.length - 1] as BufferedInput) : this.lastConsumed;
+    const latest =
+      this.inputs.length > 0
+        ? (this.inputs[this.inputs.length - 1] as BufferedInput)
+        : this.lastConsumed;
     if (!latest) return null;
     const pulseHeld = (latest.buttons & 1) !== 0;
     const pulsePressed = pulseHeld && (this.prevButtons & 1) === 0;

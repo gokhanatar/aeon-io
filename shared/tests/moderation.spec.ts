@@ -65,9 +65,10 @@ describe('checkName', () => {
         const matchedLanguages = languages.filter((candidate) =>
           PROFANITY_CATALOG[candidate]?.includes(result.match ?? ''),
         );
-        expect(matchedLanguages, `"${word}" (${lang}) matched unexpected language "${result.language}"`).toContain(
-          result.language,
-        );
+        expect(
+          matchedLanguages,
+          `"${word}" (${lang}) matched unexpected language "${result.language}"`,
+        ).toContain(result.language);
       }
     }
   });

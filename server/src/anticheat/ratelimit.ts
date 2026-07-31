@@ -48,7 +48,10 @@ export class ConnectionLimiter {
   private salt = randomBytes(16);
   private saltRotatedAt: number;
 
-  constructor(private readonly rotateEveryMs: number, nowMs: number) {
+  constructor(
+    private readonly rotateEveryMs: number,
+    nowMs: number,
+  ) {
     this.saltRotatedAt = nowMs;
   }
 

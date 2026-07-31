@@ -150,7 +150,7 @@ export const music = {
       state.calmVol?.volume.rampTo(mode === 'calm' ? STEM_TARGET_DB.calm : MUTE_DB, fadeS);
       state.tensionVol?.volume.rampTo(mode === 'tension' ? STEM_TARGET_DB.tension : MUTE_DB, fadeS);
       state.climaxVol?.volume.rampTo(mode === 'climax' ? STEM_TARGET_DB.climax : MUTE_DB, fadeS);
-      import('tone').then((Tone) => {
+      void import('tone').then((Tone) => {
         Tone.Transport.bpm.rampTo(mode === 'climax' ? CLIMAX_BPM : CALM_BPM, BPM_RAMP_S);
       });
       state.mode = mode;

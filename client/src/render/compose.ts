@@ -2,7 +2,7 @@
 // canvas or DOM dependency, so layout code can compute focal positions
 // deterministically and reuse them across the HUD and any debug overlays.
 
-const PHI = 1.6180339887498948;
+const PHI = 1.618033988749895;
 
 export interface GoldenFocalLines {
   readonly x1: number;

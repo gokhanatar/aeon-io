@@ -31,9 +31,11 @@ function svgBars(data: readonly { label: string; value: number }[]): string {
     .map((d, i) => {
       const h = Math.round((d.value / max) * 100);
       const x = i * (barW + 10);
-      return `<rect x="${x}" y="${110 - h}" width="${barW}" height="${h}" fill="#00D4D8"/>` +
+      return (
+        `<rect x="${x}" y="${110 - h}" width="${barW}" height="${h}" fill="#00D4D8"/>` +
         `<text x="${x + barW / 2}" y="125" font-size="9" text-anchor="middle" fill="#F8FAFC">${escapeHtml(d.label)}</text>` +
-        `<text x="${x + barW / 2}" y="${104 - h}" font-size="9" text-anchor="middle" fill="#F8FAFC">${d.value}</text>`;
+        `<text x="${x + barW / 2}" y="${104 - h}" font-size="9" text-anchor="middle" fill="#F8FAFC">${d.value}</text>`
+      );
     })
     .join('');
   return `<svg width="${width}" height="130" style="background:#0A0B14">${bars}</svg>`;
@@ -79,7 +81,10 @@ export function handleAdmin(
       if (url.pathname === '/admin/report') {
         const id = Number(form.get('id'));
         const outcome = form.get('outcome');
-        if (Number.isInteger(id) && (outcome === 'dismissed' || outcome === 'warned' || outcome === 'banned')) {
+        if (
+          Number.isInteger(id) &&
+          (outcome === 'dismissed' || outcome === 'warned' || outcome === 'banned')
+        ) {
           reviewReport(db, id, outcome);
         }
       } else if (url.pathname === '/admin/ban') {

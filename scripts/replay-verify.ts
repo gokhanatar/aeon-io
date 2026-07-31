@@ -107,7 +107,10 @@ export function resimulate(replay: Replay): string {
   const playerIds = [...new Set(replay.inputs.map((i) => i.playerId))].sort((a, b) => a - b);
   const players = new Map<number, PlayerState>();
   for (const id of playerIds) {
-    players.set(id, { motion: { pos: { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 }, vel: { x: 0, y: 0 } }, tier: 1 });
+    players.set(id, {
+      motion: { pos: { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 }, vel: { x: 0, y: 0 } },
+      tier: 1,
+    });
   }
 
   const byTick = new Map<number, ReplayInput[]>();

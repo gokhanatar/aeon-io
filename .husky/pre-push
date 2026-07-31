@@ -1,0 +1,3 @@
+# ÆON v5 — pre-push gate: full unit + property suites must be green.
+
+pnpm vitest run || exit 1

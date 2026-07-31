@@ -26,6 +26,11 @@ export const log = pino({
 });
 
 /** Fire-and-forget promise error logger (no naked promises — LAW 14). */
-export const logErr = (context: string) => (error: unknown): void => {
-  log.error({ context, error: error instanceof Error ? error.message : String(error) }, 'async.error');
-};
+export const logErr =
+  (context: string) =>
+  (error: unknown): void => {
+    log.error(
+      { context, error: error instanceof Error ? error.message : String(error) },
+      'async.error',
+    );
+  };

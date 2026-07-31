@@ -81,7 +81,7 @@ export const de: I18nStrings = {
   emoteWow: 'Wow!',
   emoteOops: 'Hoppla',
   emoteThanks: 'Danke',
-  emoteLetsGo: 'Auf geht\'s!',
+  emoteLetsGo: "Auf geht's!",
   emoteWellPlayed: 'Gut gespielt',
   emoteAgain: 'Nochmal!',
   emoteLuck: 'Viel Glück',

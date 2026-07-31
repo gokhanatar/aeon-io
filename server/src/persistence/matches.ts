@@ -46,16 +46,14 @@ export function completeMatch(
 /** Boot-time crash recovery: unfinished matches → interrupted (CRASH
  *  RESILIENCE; players are refund-flagged via the ledger reason). */
 export function markInterruptedMatches(db: Db): number {
-  const res = db
-    .prepare("UPDATE matches SET status = 'interrupted' WHERE status = 'active'")
-    .run();
+  const res = db.prepare("UPDATE matches SET status = 'interrupted' WHERE status = 'active'").run();
   return res.changes;
 }
 
 export function replayBlobFor(db: Db, matchId: string): Buffer | null {
-  const row = db
-    .prepare('SELECT replay_blob FROM matches WHERE match_id = ?')
-    .get(matchId) as { replay_blob: Buffer | null } | undefined;
+  const row = db.prepare('SELECT replay_blob FROM matches WHERE match_id = ?').get(matchId) as
+    | { replay_blob: Buffer | null }
+    | undefined;
   return row?.replay_blob ?? null;
 }
 
@@ -69,9 +67,7 @@ export function sweepExpiredMatches(db: Db, nowUtcMs: number): number {
   const defaultCutoff = new Date(
     nowUtcMs - MATCH_RETENTION_DAYS_DEFAULT * 86_400_000,
   ).toISOString();
-  const top100Cutoff = new Date(
-    nowUtcMs - MATCH_RETENTION_DAYS_TOP100 * 86_400_000,
-  ).toISOString();
+  const top100Cutoff = new Date(nowUtcMs - MATCH_RETENTION_DAYS_TOP100 * 86_400_000).toISOString();
   const res = db
     .prepare(
       'DELETE FROM matches WHERE (is_top100 = 0 AND created_at < ?) OR (is_top100 = 1 AND created_at < ?)',
@@ -89,10 +85,9 @@ export interface LeaderboardEntry {
 
 /** Weekly global leaderboard (UTC-bucketed — GLOBAL TIME HANDLING). */
 export function weeklyLeaderboard(db: Db, weekStartIso: string, limit = 100): LeaderboardEntry[] {
-  return (
-    db
-      .prepare(
-        `SELECT mp.guest_token AS guestToken, a.display_name AS displayName,
+  return db
+    .prepare(
+      `SELECT mp.guest_token AS guestToken, a.display_name AS displayName,
                 SUM(CASE WHEN mp.placement = 1 THEN 1 ELSE 0 END) AS wins,
                 SUM(mp.kills) AS totalKills
          FROM match_participants mp
@@ -102,7 +97,6 @@ export function weeklyLeaderboard(db: Db, weekStartIso: string, limit = 100): Le
          GROUP BY mp.guest_token
          ORDER BY wins DESC, totalKills DESC
          LIMIT ?`,
-      )
-      .all(weekStartIso, limit) as LeaderboardEntry[]
-  );
+    )
+    .all(weekStartIso, limit) as LeaderboardEntry[];
 }
