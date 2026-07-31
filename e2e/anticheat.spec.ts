@@ -7,6 +7,7 @@
 // `/metrics`'s aeon_anticheat_rejections_total counter increases.
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 import { WebSocket } from 'ws';
 import { encode, decode, MessageType } from '../shared/src/protocol.js';
 import { randomBytes } from 'node:crypto';

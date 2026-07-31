@@ -23,14 +23,14 @@ const arbShortString = fc.string({ maxLength: 24 }).filter((s) => {
 });
 
 const arbClientInput = fc.record({
-  type: fc.constant(MessageType.CLIENT_INPUT as const),
+  type: fc.constant(MessageType.CLIENT_INPUT),
   seq: arbU32,
   cursor: arbVec2,
   buttons: arbU8,
 });
 
 const arbClientHello = fc.record({
-  type: fc.constant(MessageType.CLIENT_HELLO as const),
+  type: fc.constant(MessageType.CLIENT_HELLO),
   protocolVersion: arbU8,
   clientBuildHash: arbAscii8,
   guestToken: arbHex32,
@@ -63,7 +63,7 @@ const arbWaveDelta = fc.record(
 );
 
 const arbSnapshotDelta = fc.record({
-  type: fc.constant(MessageType.SERVER_SNAPSHOT_DELTA as const),
+  type: fc.constant(MessageType.SERVER_SNAPSHOT_DELTA),
   snapshotSeq: arbU32,
   baseSeqAck: arbU32,
   tickStartUTC: arbF64ms,
@@ -78,18 +78,18 @@ const arbMessage: fc.Arbitrary<AnyMessage> = fc.oneof(
   arbClientInput,
   arbClientHello,
   arbSnapshotDelta,
-  fc.record({ type: fc.constant(MessageType.CLIENT_ACK as const), lastSnapshotSeq: arbU32 }),
-  fc.record({ type: fc.constant(MessageType.CLIENT_EMOTE as const), emoteId: arbU8 }),
-  fc.record({ type: fc.constant(MessageType.CLIENT_PING as const), clientTimestamp: arbF64ms }),
+  fc.record({ type: fc.constant(MessageType.CLIENT_ACK), lastSnapshotSeq: arbU32 }),
+  fc.record({ type: fc.constant(MessageType.CLIENT_EMOTE), emoteId: arbU8 }),
+  fc.record({ type: fc.constant(MessageType.CLIENT_PING), clientTimestamp: arbF64ms }),
   fc.record({
-    type: fc.constant(MessageType.SERVER_KILL_FEED as const),
+    type: fc.constant(MessageType.SERVER_KILL_FEED),
     killerPlayerId: arbU32,
     victimPlayerId: arbU32,
     victimTier: fc.integer({ min: 1, max: 6 }),
     timestampMs: arbF64ms,
   }),
   fc.record({
-    type: fc.constant(MessageType.SERVER_CLOSE_REJECT as const),
+    type: fc.constant(MessageType.SERVER_CLOSE_REJECT),
     rejectCode: fc.integer({ min: 1, max: 5 }),
   }),
 );

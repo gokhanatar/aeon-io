@@ -14,7 +14,7 @@ export interface InputPumpDeps {
   readonly screenToWorld: (screen: Vec2) => Vec2;
   /** Sends an encoded CLIENT_INPUT frame. */
   readonly send: (msg: {
-    type: MessageType.CLIENT_INPUT;
+    type: typeof MessageType.CLIENT_INPUT;
     seq: number;
     cursor: Vec2;
     buttons: number;

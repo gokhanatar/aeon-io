@@ -122,7 +122,10 @@ camera.setReducedMotion(effectiveReducedMotion());
 setMonoAudio(loadSettings().monoAudio);
 
 let net: NetClient | null = null;
-const selfPlayerId = 0;
+/** The server assigns the real player id at JOIN (second SERVER_HELLO); until
+ *  then there is no self shard to find. Read live from the connection so the
+ *  snapshot handler matches the right entity (D-047). */
+const selfId = (): number => net?.playerId ?? -1;
 let matchRemainingMs = 0;
 let matchEndUTC = 0;
 let killFeedBuffer: { killerName: string; victimName: string }[] = [];
@@ -460,12 +463,20 @@ let previousMoteIds = new Set<number>();
 const wireNetEvents = (client: NetClient): void => {
   client.events.on('snapshot', (store: EntityStore) => {
     snapshotGapTracker.observe(store.snapshotSeq);
-    const self = [...store.shards.values()].find((s) => s.playerId === selfPlayerId);
+    const self = [...store.shards.values()].find((s) => s.playerId === selfId());
     if (self !== undefined) {
       const priorAether = lastAetherForTierCheck;
       currentTier = tierForAether(self.aether);
       lastAetherForTierCheck = self.aether;
-      if (fsm.state === 'CONNECTING' || fsm.state === 'RECONNECTING') {
+      // The first snapshot carrying our own shard means the server has us in
+      // the world — that is what makes the player ALIVE. COUNTDOWN is included
+      // because SERVER_MATCH_START arrives before the first snapshot, so the
+      // client sits in COUNTDOWN until the world actually contains us.
+      if (
+        fsm.state === 'CONNECTING' ||
+        fsm.state === 'RECONNECTING' ||
+        fsm.state === 'COUNTDOWN'
+      ) {
         predictor.reset(self.pos);
         transitionSafely('ALIVE');
         reconnectingFlag.set(false);
@@ -515,13 +526,13 @@ const wireNetEvents = (client: NetClient): void => {
       ...killFeedBuffer,
       { killerName: String(evt.killerPlayerId), victimName: String(evt.victimPlayerId) },
     ].slice(-5);
-    if (evt.victimPlayerId === selfPlayerId) {
+    if (evt.victimPlayerId === selfId()) {
       sfx.defeat();
       void sfx.deathSilence().then(() => {
         transitionSafely('DEAD');
         showDeathRecap(String(evt.killerPlayerId), 0);
       });
-    } else if (evt.killerPlayerId === selfPlayerId) {
+    } else if (evt.killerPlayerId === selfId()) {
       sfx.kill();
       renderer.setCleanUi(loadSettings().cleanUi);
     }
@@ -618,7 +629,7 @@ let lastFrameAt = performance.now();
 
 const buildWorldView = (store: EntityStore): WorldView => {
   const shards: RenderShard[] = [...store.shards.values()].map((s) => {
-    const isSelf = s.playerId === selfPlayerId;
+    const isSelf = s.playerId === selfId();
     const pos = isSelf ? predictor.position : s.pos;
     const vel = isSelf ? predictor.velocity : s.vel;
     return {
@@ -668,7 +679,7 @@ const buildWorldView = (store: EntityStore): WorldView => {
   }));
 
   return {
-    selfId: selfPlayerId,
+    selfId: selfId(),
     shards,
     motes,
     waves,

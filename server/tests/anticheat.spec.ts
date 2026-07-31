@@ -12,7 +12,7 @@ import { PlayerId, MatchId } from '../../shared/src/types.js';
 
 const P1 = PlayerId(1);
 const input = (seq: number, x = 100, y = 100, buttons = 0) => ({
-  type: MessageType.CLIENT_INPUT as const,
+  type: MessageType.CLIENT_INPUT,
   seq,
   cursor: { x, y },
   buttons,

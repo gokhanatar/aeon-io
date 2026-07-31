@@ -10,28 +10,34 @@ import type { Result } from './result.js';
 import { ok, err } from './result.js';
 import { PROTOCOL_VERSION, MAX_INBOUND_MSG_BYTES, MAX_OUTBOUND_MSG_BYTES } from './constants.js';
 
-export enum MessageType {
+// A frozen const object rather than a TS `enum`: enums are erased syntax,
+// which Node's type-stripping loader (used by Playwright) cannot execute.
+// The object form keeps every `MessageType.X` call site identical and
+// yields a literal-union type (decision D-046).
+export const MessageType = {
   // Client → Server (0x10-0x1F)
-  CLIENT_HELLO = 0x10,
-  CLIENT_JOIN = 0x11,
-  CLIENT_INPUT = 0x12,
-  CLIENT_ACK = 0x13,
-  CLIENT_EMOTE = 0x14,
-  CLIENT_PING = 0x15,
-  CLIENT_REPORT = 0x16,
-  CLIENT_LEAVE = 0x17,
+  CLIENT_HELLO: 0x10,
+  CLIENT_JOIN: 0x11,
+  CLIENT_INPUT: 0x12,
+  CLIENT_ACK: 0x13,
+  CLIENT_EMOTE: 0x14,
+  CLIENT_PING: 0x15,
+  CLIENT_REPORT: 0x16,
+  CLIENT_LEAVE: 0x17,
   // Server → Client (0x20-0x2F)
-  SERVER_HELLO = 0x20,
-  SERVER_SNAPSHOT_DELTA = 0x21,
-  SERVER_SNAPSHOT_FULL = 0x22,
-  SERVER_PONG = 0x23,
-  SERVER_MATCH_START = 0x24,
-  SERVER_MATCH_END = 0x25,
-  SERVER_KILL_FEED = 0x26,
-  SERVER_CLIP_DETECTED = 0x27,
-  SERVER_ERROR = 0x28,
-  SERVER_CLOSE_REJECT = 0x29,
-}
+  SERVER_HELLO: 0x20,
+  SERVER_SNAPSHOT_DELTA: 0x21,
+  SERVER_SNAPSHOT_FULL: 0x22,
+  SERVER_PONG: 0x23,
+  SERVER_MATCH_START: 0x24,
+  SERVER_MATCH_END: 0x25,
+  SERVER_KILL_FEED: 0x26,
+  SERVER_CLIP_DETECTED: 0x27,
+  SERVER_ERROR: 0x28,
+  SERVER_CLOSE_REJECT: 0x29,
+} as const;
+
+export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
 export type DecodeError =
   | { kind: 'version-mismatch'; expected: number; got: number }
@@ -44,7 +50,7 @@ export type DecodeError =
 // ---------------------------------------------------------------------------
 
 export interface ClientHelloMessage {
-  type: MessageType.CLIENT_HELLO;
+  type: typeof MessageType.CLIENT_HELLO;
   protocolVersion: number; // u8
   clientBuildHash: string; // exactly 8 ASCII chars
   guestToken: string; // UUIDv7 as 32-char lowercase hex (no dashes)
@@ -52,45 +58,45 @@ export interface ClientHelloMessage {
 }
 
 export interface ClientJoinMessage {
-  type: MessageType.CLIENT_JOIN;
+  type: typeof MessageType.CLIENT_JOIN;
   cosmeticId: number; // u16
   preferredRegion: string; // ≤ 255 UTF-8 bytes, '' = auto
 }
 
 export interface ClientInputMessage {
-  type: MessageType.CLIENT_INPUT;
+  type: typeof MessageType.CLIENT_INPUT;
   seq: number;
   cursor: Vec2;
   buttons: number;
 }
 
 export interface ClientAckMessage {
-  type: MessageType.CLIENT_ACK;
+  type: typeof MessageType.CLIENT_ACK;
   lastSnapshotSeq: number; // u32
 }
 
 export interface ClientEmoteMessage {
-  type: MessageType.CLIENT_EMOTE;
+  type: typeof MessageType.CLIENT_EMOTE;
   emoteId: number; // u8, 0..11
 }
 
 export interface ClientPingMessage {
-  type: MessageType.CLIENT_PING;
+  type: typeof MessageType.CLIENT_PING;
   clientTimestamp: number; // f64 ms epoch
 }
 
 export interface ClientReportMessage {
-  type: MessageType.CLIENT_REPORT;
+  type: typeof MessageType.CLIENT_REPORT;
   reportedPlayerId: number; // u32
   reasonCode: number; // u8
 }
 
 export interface ClientLeaveMessage {
-  type: MessageType.CLIENT_LEAVE;
+  type: typeof MessageType.CLIENT_LEAVE;
 }
 
 export interface ServerHelloMessage {
-  type: MessageType.SERVER_HELLO;
+  type: typeof MessageType.SERVER_HELLO;
   assignedPlayerId: number; // u32
   serverTimeUTC: number; // f64 ms epoch
   matchmakingRegion: string; // exactly 2 ASCII chars (ISO region)
@@ -148,7 +154,7 @@ export const SNAP_DEBRIS = 1 << 3;
 export const SNAP_ECHOES = 1 << 4;
 
 export interface ServerSnapshotDeltaMessage {
-  type: MessageType.SERVER_SNAPSHOT_DELTA;
+  type: typeof MessageType.SERVER_SNAPSHOT_DELTA;
   snapshotSeq: number; // u32
   baseSeqAck: number; // u32
   tickStartUTC: number; // f64
@@ -189,7 +195,7 @@ export interface WaveFull {
 }
 
 export interface ServerSnapshotFullMessage {
-  type: MessageType.SERVER_SNAPSHOT_FULL;
+  type: typeof MessageType.SERVER_SNAPSHOT_FULL;
   snapshotSeq: number; // u32
   tickStartUTC: number; // f64
   shards: ShardFull[];
@@ -200,13 +206,13 @@ export interface ServerSnapshotFullMessage {
 }
 
 export interface ServerPongMessage {
-  type: MessageType.SERVER_PONG;
+  type: typeof MessageType.SERVER_PONG;
   clientTimestamp: number; // f64
   serverTimestamp: number; // f64
 }
 
 export interface ServerMatchStartMessage {
-  type: MessageType.SERVER_MATCH_START;
+  type: typeof MessageType.SERVER_MATCH_START;
   matchId: string; // UUID as 32-char hex, 16 bytes on wire
   roomSeed: bigint; // u64
   playerCount: number; // u16
@@ -214,7 +220,7 @@ export interface ServerMatchStartMessage {
 }
 
 export interface ServerMatchEndMessage {
-  type: MessageType.SERVER_MATCH_END;
+  type: typeof MessageType.SERVER_MATCH_END;
   matchId: string; // 16 bytes on wire
   placementRank: number; // u16
   echoesEarned: number; // u32
@@ -222,7 +228,7 @@ export interface ServerMatchEndMessage {
 }
 
 export interface ServerKillFeedMessage {
-  type: MessageType.SERVER_KILL_FEED;
+  type: typeof MessageType.SERVER_KILL_FEED;
   killerPlayerId: number; // u32
   victimPlayerId: number; // u32
   victimTier: number; // u8
@@ -231,20 +237,20 @@ export interface ServerKillFeedMessage {
 
 /** kindCode: 1=multikill 2=comeback 3=lastsecond 4=streak 5=perfectround 6=neardeath 7=giantslayer */
 export interface ServerClipDetectedMessage {
-  type: MessageType.SERVER_CLIP_DETECTED;
+  type: typeof MessageType.SERVER_CLIP_DETECTED;
   kindCode: number; // u8
   startTickOffset: number; // u16
 }
 
 export interface ServerErrorMessage {
-  type: MessageType.SERVER_ERROR;
+  type: typeof MessageType.SERVER_ERROR;
   errorCode: number; // u16
   message: string; // ≤ 65535 UTF-8 bytes (bounded by outbound cap)
 }
 
 /** rejectCode: 1=version mismatch 2=region not available 3=rate limited 4=banned 5=age gate failed */
 export interface ServerCloseRejectMessage {
-  type: MessageType.SERVER_CLOSE_REJECT;
+  type: typeof MessageType.SERVER_CLOSE_REJECT;
   rejectCode: number; // u8
 }
 
@@ -588,10 +594,15 @@ export function encode(msg: AnyMessage): Uint8Array {
 
 class Reader {
   private readonly view: DataView;
+  private readonly buf: Uint8Array;
   private off = 2; // caller consumed [version][type]
   failedAt = -1;
 
-  constructor(private readonly buf: Uint8Array) {
+  // Explicit field assignment rather than a constructor parameter property:
+  // parameter properties are erased syntax that Node's type-stripping loader
+  // (used by Playwright) cannot execute (decision D-046).
+  constructor(buf: Uint8Array) {
+    this.buf = buf;
     this.view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   }
 

@@ -141,9 +141,14 @@ export const applyDeltaSnapshot = (
     if (d.alive === false && existing === undefined) {
       continue;
     }
+    // A shard first seen in a DELTA has no playerId on the wire (the byte
+    // layout carries it only in SNAPSHOT_FULL). Marking it -1 keeps it
+    // distinguishable from every real player id until the next full
+    // snapshot supplies the true owner — assigning entityId here made
+    // self-identification silently impossible (bug fix, decision D-049).
     const base: ShardEntity = existing ?? {
       entityId: d.entityId,
-      playerId: d.entityId,
+      playerId: -1,
       pos: d.pos ?? { x: 0, y: 0 },
       vel: { x: 0, y: 0 },
       rot: 0,
@@ -324,7 +329,8 @@ const DEFAULT_PING_INTERVAL_MS = 2000;
 
 export class NetClient {
   readonly events = new Emitter();
-  readonly store: EntityStore = emptyStore();
+  // Not readonly: a SERVER_SNAPSHOT_FULL replaces the store wholesale (D-049).
+  store: EntityStore = emptyStore();
 
   private ws: WebSocket | null = null;
   private readonly opts: ClientOptions;
@@ -434,7 +440,11 @@ export class NetClient {
         break;
       }
       case MessageType.SERVER_SNAPSHOT_FULL: {
-        applyFullSnapshot(this.store, msg);
+        // applyFullSnapshot RETURNS a fresh store (a full snapshot replaces
+        // rather than patches); discarding the return value silently dropped
+        // every full snapshot, including the one carrying our own playerId
+        // (bug fix, D-049).
+        this.store = applyFullSnapshot(this.store, msg);
         this.ackSnapshot(msg.snapshotSeq);
         this.events.emit('snapshot', this.store);
         break;

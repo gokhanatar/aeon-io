@@ -5,9 +5,12 @@
 // grace window comfortably without waiting the full max).
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('reconnect', () => {
   test('client shows RECONNECTING then recovers to ALIVE within 15s', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/');
     await page.getByRole('button', { name: /play/i }).click();
 

@@ -3,6 +3,7 @@
 // 'Mobile Chrome' / 'Mobile Safari' projects (touch-capable viewports).
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('mobile', () => {
   test.skip(
@@ -11,6 +12,8 @@ test.describe('mobile', () => {
   );
 
   test('touch-tap PLAY, touch-drag moves cursor, pulse-zone tap fires pulse', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/');
     await page.getByRole('button', { name: /play/i }).tap();
 

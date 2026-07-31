@@ -3,12 +3,12 @@
 // and the menu must render without layout breakage under RTL.
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('locale-rtl', () => {
   test('ar locale sets document.dir=rtl and renders the menu', async ({ page }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem('aeon.locale', 'ar');
-    });
+    await seedReturningPlayer(page, { locale: 'ar' });
+
     await page.goto('/');
 
     await expect

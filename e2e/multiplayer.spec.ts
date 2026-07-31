@@ -5,8 +5,11 @@
 // FSM states include 'MENU' | 'CONNECTING' | 'COUNTDOWN' | 'ALIVE' | ...).
 
 import { test, expect, type Page } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 async function joinMatch(page: Page): Promise<void> {
+  await seedReturningPlayer(page);
+
   await page.goto('/');
   await page.getByRole('button', { name: /play/i }).click();
   await expect

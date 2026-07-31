@@ -7,9 +7,12 @@
 // no PII per the replay-privacy failure-mode entry).
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('replay-export', () => {
   test('exporting a finished match triggers a download', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/');
     await page.getByRole('button', { name: /play/i }).click();
 

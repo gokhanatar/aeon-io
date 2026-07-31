@@ -6,9 +6,12 @@
 // (MASTER_PROMPT_v5.md §4591).
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('spectator', () => {
   test('spectate flow has no input effect', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/?spectate=1');
 
     await expect

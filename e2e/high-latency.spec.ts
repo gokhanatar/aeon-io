@@ -8,6 +8,7 @@
 // UI blocking on server round-trips.
 
 import { test, expect, chromium } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('high-latency', () => {
   test.skip(
@@ -35,6 +36,8 @@ test.describe('high-latency', () => {
         downloadThroughput: (750 * 1024) / 8,
         uploadThroughput: (250 * 1024) / 8,
       });
+
+      await seedReturningPlayer(page);
 
       await page.goto('/');
       await page.getByRole('button', { name: /play/i }).click();

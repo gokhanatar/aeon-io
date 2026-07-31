@@ -3,9 +3,12 @@
 // view, while the core game canvas remains visible and playable.
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('clean-ui', () => {
   test('enabling clean-UI hides HUD elements', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/');
     await page.getByRole('button', { name: /play/i }).click();
 

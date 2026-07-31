@@ -10,9 +10,12 @@
 // for clarity and to survive config drift.
 
 import { test, expect } from '@playwright/test';
+import { seedReturningPlayer } from './helpers.js';
 
 test.describe('visual', () => {
   test('menu screen matches baseline', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/');
     await expect(page.getByRole('button', { name: /play/i })).toBeVisible();
     // Let any intro animation/particle field settle before capturing.
@@ -21,6 +24,8 @@ test.describe('visual', () => {
   });
 
   test('settings screen matches baseline', async ({ page }) => {
+    await seedReturningPlayer(page);
+
     await page.goto('/');
     await page.getByRole('button', { name: /settings/i }).click();
     await expect(page.getByRole('checkbox', { name: /clean.?ui/i })).toBeVisible();

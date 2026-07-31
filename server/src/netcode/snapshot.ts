@@ -55,6 +55,16 @@ export class ClientSnapshotState {
     return this.ackedView === null || nowUtc - this.lastAckAtUtc > SNAPSHOT_FULL_RESEND_MS;
   }
 
+  /** Forces the next send to be a full snapshot. Used when the client's
+   *  world view is known to be incomplete — notably right after JOIN, where
+   *  the player's own shard must arrive with its playerId (only SNAPSHOT_FULL
+   *  carries that field on the wire) or the client can never identify itself
+   *  (decision D-049). */
+  invalidateBaseline(): void {
+    this.ackedView = null;
+    this.ackedSeq = 0;
+  }
+
   /** Records the view sent under `seq` so a future ack can adopt it. */
   remember(seq: number, view: EntitySnapshot): void {
     this.pendingViews.set(seq, view);

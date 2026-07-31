@@ -164,6 +164,10 @@ export class Room {
     this.world.spawnShard(member.playerId, member.cosmeticId);
     this.spawnTicks.set(member.playerId, this.world.tick);
     member.spawnTick = this.world.tick;
+    // The joining client must receive a FULL snapshot next: it is the only
+    // message that carries playerId, without which the client cannot find
+    // its own shard (D-049).
+    member.snapshotState.invalidateBaseline();
     member.send(
       encode({
         type: MessageType.SERVER_MATCH_START,
@@ -176,6 +180,13 @@ export class Room {
             : Date.now() + MATCH_DURATION_MS,
       }),
     );
+    // Immediately follow MATCH_START with a FULL snapshot so the joining
+    // client sees its own shard together with its playerId — the delta
+    // format has no playerId field, so without this the client can never
+    // identify itself and stays stuck pre-ALIVE (D-049).
+    if (!member.isBot) {
+      this.sendSnapshot(member, Date.now());
+    }
   }
 
   removeMember(playerId: PlayerId): void {
@@ -267,6 +278,13 @@ export class Room {
         this.countdownRemainingMs -= TICK_MS;
         if (this.countdownRemainingMs <= 0) {
           this.matchStartUtc = nowUtc;
+          // No snapshots flow during COUNTDOWN, so every client's baseline is
+          // stale by definition when play begins. Forcing a FULL first frame
+          // is what lets each client find its own shard (only FULL carries
+          // playerId on the wire — D-049).
+          for (const member of this.members.values()) {
+            member.snapshotState.invalidateBaseline();
+          }
           this.transition('ACTIVE');
         }
         return;

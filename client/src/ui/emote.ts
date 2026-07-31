@@ -54,7 +54,7 @@ export class EmoteRateGuard {
 
 export interface EmoteDeps {
   readonly t: Translate;
-  readonly send: (msg: { type: MessageType.CLIENT_EMOTE; emoteId: number }) => void;
+  readonly send: (msg: { type: typeof MessageType.CLIENT_EMOTE; emoteId: number }) => void;
   readonly nowMs: () => number;
 }
 

@@ -80,24 +80,50 @@ export const music = {
 
       Tone.Transport.bpm.value = CALM_BPM;
 
+      // Monophonic Tone.Synth voices throw when a trigger is scheduled at or
+      // before their own previous start time — which happens whenever the
+      // Transport re-fires a loop at a coincident time, or two stems land on
+      // the same beat. `safeTrigger` keeps a per-voice monotonic clock so
+      // every start is strictly increasing; the nudge is sub-millisecond and
+      // inaudible (decision D-048).
+      const NUDGE_S = 0.001;
+      const lastStartByVoice = new Map<string, number>();
+      const safeTrigger = (
+        voiceKey: string,
+        fire: (t: number) => void,
+        requested: number,
+      ): void => {
+        const previous = lastStartByVoice.get(voiceKey);
+        const when = previous !== undefined && requested <= previous ? previous + NUDGE_S : requested;
+        lastStartByVoice.set(voiceKey, when);
+        try {
+          fire(when);
+        } catch {
+          // A single dropped note must never break the render loop (LAW 14).
+        }
+      };
       let beatCount = 0;
       state.calmLoop = new Tone.Loop((time) => {
         if (beatCount % 4 === 0) {
-          voices.pad.triggerAttackRelease(CALM_CHORD, '2n', time);
-          voices.subBass.triggerAttackRelease('A1', '4n', time);
+          safeTrigger('pad', (t) => voices.pad.triggerAttackRelease(CALM_CHORD, '2n', t), time);
+          safeTrigger('subBass', (t) => voices.subBass.triggerAttackRelease('A1', '4n', t), time);
         }
         const note = CALM_ARPEGGIO[beatCount % CALM_ARPEGGIO.length];
         if (note) {
-          voices.mallet.triggerAttackRelease(note, '8n', time);
+          safeTrigger('mallet', (t) => voices.mallet.triggerAttackRelease(note, '8n', t), time);
         }
         beatCount += 1;
       }, '4n');
 
       let tensionBeat = 0;
       state.tensionLoop = new Tone.Loop((time) => {
-        voices.noise.triggerAttackRelease('8n', time);
+        safeTrigger('noise', (t) => voices.noise.triggerAttackRelease('8n', t), time);
         if (tensionBeat === 1 || tensionBeat === 3) {
-          voices.pluck.triggerAttackRelease('E5', '16n', time + Tone.Time('8n').toSeconds());
+          safeTrigger(
+            'pluck',
+            (t) => voices.pluck.triggerAttackRelease('E5', '16n', t),
+            time + Tone.Time('8n').toSeconds(),
+          );
         }
         tensionBeat = (tensionBeat + 1) % 4;
       }, '4n');
@@ -105,10 +131,14 @@ export const music = {
       let climaxBeat = 0;
       state.climaxLoop = new Tone.Loop((time) => {
         if (climaxBeat === 0 || climaxBeat === 2) {
-          voices.kick.triggerAttackRelease('C2', '8n', time);
+          safeTrigger('kick', (t) => voices.kick.triggerAttackRelease('C2', '8n', t), time);
         }
         if (climaxBeat === 0) {
-          voices.swell.triggerAttackRelease(CLIMAX_CHORD, '4n', time);
+          safeTrigger(
+            'swell',
+            (t) => voices.swell.triggerAttackRelease(CLIMAX_CHORD, '4n', t),
+            time,
+          );
         }
         climaxBeat = (climaxBeat + 1) % 4;
       }, '4n');

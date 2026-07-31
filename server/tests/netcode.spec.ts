@@ -20,7 +20,7 @@ import {
 } from '../../shared/src/constants.js';
 
 const input = (seq: number, x: number, y: number, buttons = 0) => ({
-  type: MessageType.CLIENT_INPUT as const,
+  type: MessageType.CLIENT_INPUT,
   seq,
   cursor: { x, y },
   buttons,

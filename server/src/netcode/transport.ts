@@ -247,6 +247,18 @@ function dispatch(
       conn.member = member;
       room.addMember(member);
       playersByRegion.inc({ region: conn.region });
+      // The handshake HELLO cannot carry the player id (the room, and hence
+      // the id, only exists after JOIN). A second SERVER_HELLO delivers the
+      // real assignment — same message type, no protocol change (D-047).
+      conn.send(
+        encode({
+          type: MessageType.SERVER_HELLO,
+          assignedPlayerId: playerId,
+          serverTimeUTC: now,
+          matchmakingRegion: 'EU',
+          configFlags: 0,
+        }),
+      );
       conn.transition('JOINED');
       conn.transition('PLAYING');
       return;
