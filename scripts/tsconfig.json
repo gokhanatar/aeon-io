@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "baseUrl": "..",
+    "paths": {
+      "better-sqlite3": ["server/node_modules/@types/better-sqlite3"],
+      "ws": ["server/node_modules/@types/ws"]
+    }
+  },
+  "include": ["**/*.ts", "../shared/src/**/*.ts"]
+}

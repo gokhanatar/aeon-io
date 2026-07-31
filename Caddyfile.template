@@ -1,0 +1,59 @@
+# AEON.IO Caddy 2 reverse-proxy config (MASTER_PROMPT_v5.md line 1003:
+# "Caddy 2.x as reverse proxy with auto-HTTPS"). Rendered via envsubst with
+# $DOMAIN set to the target hostname before install to /etc/caddy/Caddyfile.
+#
+# /metrics and /admin/* are restricted to localhost only (server host loopback)
+# rather than gated behind basicauth — they are operator-only surfaces and the
+# server itself only needs to be reachable from the box running Caddy.
+
+{
+	# Global options block intentionally left default (auto-HTTPS via
+	# Let's Encrypt / ZeroSSL, email prompted at first run or set via
+	# CADDY_ACME_EMAIL env if present in the environment).
+}
+
+$DOMAIN {
+	encode gzip
+
+	@internal remote_ip 127.0.0.1 ::1
+
+	handle /metrics {
+		handle @internal {
+			reverse_proxy localhost:8787
+		}
+		respond 403
+	}
+
+	handle /admin/* {
+		handle @internal {
+			reverse_proxy localhost:8787
+		}
+		respond 403
+	}
+
+	handle /ws {
+		reverse_proxy localhost:8787
+	}
+
+	handle /api/* {
+		reverse_proxy localhost:8787
+	}
+
+	handle /.well-known/security.txt {
+		reverse_proxy localhost:8787
+	}
+
+	handle {
+		root * /opt/aeon/client/dist
+		file_server
+		try_files {path} /index.html
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+}

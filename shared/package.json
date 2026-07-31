@@ -1,0 +1,20 @@
+{
+  "name": "@aeon/shared",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ÆON.IO shared pure modules: physics, protocol, types, constants (LAW 2).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pino": "9.4.0"
+  },
+  "devDependencies": {
+    "typescript": "5.5.4",
+    "vitest": "1.6.0",
+    "fast-check": "3.19.0"
+  }
+}

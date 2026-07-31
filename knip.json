@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "server/src/index.ts",
+    "client/src/main.ts",
+    "scripts/*.ts",
+    "e2e/*.spec.ts",
+    "shared/tests/*.spec.ts",
+    "server/tests/*.spec.ts",
+    "client/tests/*.spec.ts"
+  ],
+  "project": ["shared/src/**/*.ts", "server/src/**/*.ts", "client/src/**/*.ts", "scripts/**/*.ts"],
+  "ignoreDependencies": [
+    "@playwright/test",
+    "@size-limit/file",
+    "@stryker-mutator/*",
+    "eslint*",
+    "knip",
+    "lockfile-lint",
+    "madge",
+    "prettier",
+    "size-limit",
+    "ts-prune",
+    "pino-pretty"
+  ]
+}

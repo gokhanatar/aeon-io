@@ -1,0 +1,61 @@
+<!--
+  ÆON.IO victory-card template.
+  TEMPLATE SUBSTITUTION POINTS (client-side share feature):
+    {PLAYER} — winning player's display name, plain string .replace()
+    {SCORE}  — final ÆTHER/placement score, plain string .replace()
+    {DATE}   — match end date, client-locale-formatted, plain string .replace()
+  These are template data tokens substituted by the client before
+  rasterizing/downloading the share image — not build-time code
+  placeholders, and not left unresolved in any shipped output.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <title>ÆON.IO — Victory</title>
+  <defs>
+    <radialGradient id="victoryGlow" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#9460F7" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#00D4D8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0A0B14" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="1080" height="1080" fill="#0A0B14" />
+  <rect x="0" y="0" width="1080" height="1080" fill="url(#victoryGlow)" />
+  <circle cx="540" cy="480" r="190" fill="none" stroke="#00D4D8" stroke-width="3" stroke-opacity="0.5" />
+  <circle cx="540" cy="480" r="240" fill="none" stroke="#9460F7" stroke-width="2" stroke-opacity="0.3" />
+  <text
+    x="540"
+    y="320"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="56"
+    font-weight="700"
+    fill="#00D4D8"
+  >&AElig;ON.IO</text>
+  <text
+    x="540"
+    y="480"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="72"
+    font-weight="800"
+    fill="#F8FAFC"
+  >{PLAYER}</text>
+  <text
+    x="540"
+    y="570"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="40"
+    font-weight="500"
+    fill="#FF8830"
+  >SCORE {SCORE}</text>
+  <text
+    x="540"
+    y="820"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="26"
+    font-weight="400"
+    fill="#F8FAFC"
+    fill-opacity="0.7"
+  >{DATE}</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>ÆON.IO — Gather. Pulse. Outlast.</title>
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#00D4D8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0A0B14" stop-opacity="0" />
+    </radialGradient>
+    <filter id="textGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="630" fill="#0A0B14" />
+  <rect x="0" y="0" width="1200" height="630" fill="url(#bgGlow)" />
+  <circle cx="120" cy="90" r="4" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="1080" cy="120" r="5" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="980" cy="520" r="3" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="160" cy="540" r="6" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="60" cy="320" r="3" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="1140" cy="380" r="4" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="620" cy="60" r="3" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="700" cy="580" r="4" fill="#FF8830" fill-opacity="0.8" />
+  <circle cx="600" cy="315" r="210" fill="none" stroke="#00D4D8" stroke-width="2" stroke-opacity="0.35" />
+  <circle cx="600" cy="315" r="260" fill="none" stroke="#00D4D8" stroke-width="1.5" stroke-opacity="0.18" />
+  <text
+    x="600"
+    y="305"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="96"
+    font-weight="700"
+    fill="#00D4D8"
+    filter="url(#textGlow)"
+  >&AElig;ON.IO</text>
+  <text
+    x="600"
+    y="377"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="34"
+    font-weight="400"
+    fill="#F8FAFC"
+  >Gather. Pulse. Outlast.</text>
+</svg>

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+coverage/
+.stryker-tmp/
+reports/
+playwright-report/
+test-results/
+docs/sbom/*.json

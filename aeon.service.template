@@ -1,0 +1,31 @@
+[Unit]
+Description=AEON.IO authoritative game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aeon
+Group=aeon
+WorkingDirectory=/opt/aeon
+ExecStart=/usr/bin/node /opt/aeon/server/dist/server/src/index.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+EnvironmentFile=-/opt/aeon/.env
+
+# Hardening (systemd sandboxing — STRIDE D, least privilege):
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aeon/data
+PrivateTmp=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

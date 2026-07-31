@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>ÆON.IO</title>
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" fill="#0A0B14" />
+  <polygon
+    points="32.00,8.00 52.78,20.00 52.78,44.00 32.00,56.00 11.22,44.00 11.22,20.00"
+    fill="none"
+    stroke="#00D4D8"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+    filter="url(#glow)"
+  />
+  <polygon
+    points="32.00,18.00 44.12,25.00 44.12,39.00 32.00,46.00 19.88,39.00 19.88,25.00"
+    fill="#00D4D8"
+    fill-opacity="0.35"
+    stroke="#00D4D8"
+    stroke-width="1"
+    stroke-linejoin="round"
+  />
+</svg>

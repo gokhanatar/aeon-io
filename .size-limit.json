@@ -1,0 +1,8 @@
+[
+  {
+    "name": "client first-paint JS (gzipped) — LAW 8 budget: 50 KB",
+    "path": "client/dist/assets/index-*.js",
+    "limit": "50 KB",
+    "gzip": true
+  }
+]

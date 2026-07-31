@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "mutate": [
+    "shared/src/physics.ts",
+    "shared/src/protocol.ts",
+    "server/src/anticheat/*.ts",
+    "server/src/systems/economy.ts"
+  ],
+  "thresholds": { "high": 95, "low": 90, "break": 90 },
+  "reporters": ["clear-text", "progress", "json"],
+  "tempDirName": ".stryker-tmp"
+}
