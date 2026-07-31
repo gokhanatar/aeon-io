@@ -14,6 +14,7 @@ let db: Db | null = null;
 /** Opens (or returns) the singleton database, running pending migrations. */
 export function openDb(path = process.env.AEON_DB_PATH ?? './data/aeon.db'): Db {
   if (db) return db;
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- path comes from operator env config, not user input
   mkdirSync(dirname(path), { recursive: true });
   db = new Database(path);
   db.pragma('journal_mode = WAL');

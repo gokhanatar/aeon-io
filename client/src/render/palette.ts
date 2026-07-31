@@ -15,6 +15,9 @@ export const setPaletteMode = (hc: boolean): void => {
   highContrastMode = hc;
 };
 
+/** The union of both palettes: same keys, hex string values per mode. */
+export type ActivePalette = Record<PaletteName, string>;
+
 /** Returns the currently active palette object (PALETTE or PALETTE_HIGH_CONTRAST). */
-export const activePalette = (): typeof PALETTE =>
+export const activePalette = (): ActivePalette =>
   highContrastMode ? PALETTE_HIGH_CONTRAST : PALETTE;

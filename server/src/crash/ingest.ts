@@ -44,6 +44,7 @@ export function sanitizeStack(stack: string): string {
     .slice(0, 20)
     .map((line) =>
       line
+        // eslint-disable-next-line security/detect-unsafe-regex -- input is capped at 4KB / 20 lines before this runs
         .replace(/\(([^)]*\/)?([^/):]+)(:\d+:\d+)?\)/g, '($2$3)')
         .replace(/https?:\/\/[^\s)]+\//g, '')
         .replace(/(^|\s)\/[^\s):]*\/([^/\s):]+)/g, '$1$2')

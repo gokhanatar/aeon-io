@@ -41,7 +41,7 @@ export function combatSystem(
     if (!shard.alive) continue;
     const input = inputs.get(shard.playerId);
     if (input?.pulsePressed && shard.pulseCharge >= 100) {
-      const tier = shard.tier as TierNumber;
+      const tier = shard.tier;
       const growth = PULSE_GROWTH_PX_PER_TICK_BY_TIER[tier];
       const maxRadius = PULSE_MAX_RADIUS_BY_TIER[tier];
       const lifeTicks = Math.ceil(maxRadius / growth) + 4; // brief dissipation tail
@@ -53,7 +53,7 @@ export function combatSystem(
   // 2. Grow waves; collect expirations after iteration (no mutation mid-query).
   const expired: Shard['id'][] = [];
   for (const wave of world.sortedWaves()) {
-    const tierIdx = wave.lethalTier as TierNumber;
+    const tierIdx = wave.lethalTier;
     const next = stepWave(
       { radius: wave.radius, lifeTicks: wave.lifeTicks },
       wave.growthRate,
@@ -73,7 +73,7 @@ export function combatSystem(
       if (shard.tier > wave.lethalTier) continue; // tier rule
       const spawnTick = spawnTicks.get(shard.playerId);
       if (spawnTick !== undefined && world.tick - spawnTick < SPAWN_PROTECTION_TICKS) continue;
-      if (waveHitsShard(wave.center, wave.radius, shard.pos, radiusForTier(shard.tier as TierNumber))) {
+      if (waveHitsShard(wave.center, wave.radius, shard.pos, radiusForTier(shard.tier))) {
         killShard(world, shard, wave.emitterId);
       }
     }
@@ -87,7 +87,7 @@ function killShard(world: World, victim: Shard, killer: PlayerId): void {
   world.kills.push({
     killer,
     victim: victim.playerId,
-    victimTier: victim.tier as TierNumber,
+    victimTier: victim.tier,
     victimAether: victim.aether,
     pos: { x: victim.pos.x, y: victim.pos.y },
     tick: world.tick,

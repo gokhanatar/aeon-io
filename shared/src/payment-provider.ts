@@ -93,6 +93,7 @@ export function createStripeStub(): PaymentProvider {
     },
 
     async confirmPurchase(sessionId: string): Promise<Result<Purchase, PaymentError>> {
+      await Promise.resolve(); // simulated provider round-trip boundary
       const session = sessions.get(sessionId);
       if (!session) {
         return err({ kind: 'session-not-found', detail: `no session ${sessionId}` });
@@ -114,6 +115,7 @@ export function createStripeStub(): PaymentProvider {
     },
 
     async refund(purchaseId: string): Promise<Result<Refund, PaymentError>> {
+      await Promise.resolve(); // simulated provider round-trip boundary
       const purchase = purchases.get(purchaseId);
       if (!purchase) {
         return err({ kind: 'session-not-found', detail: `no purchase ${purchaseId}` });

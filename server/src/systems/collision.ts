@@ -2,7 +2,7 @@
 // (mote/debris/echo vs shard). Budget ≤1.2ms/tick at 50 CCU.
 
 import { World, SpatialHash } from '../world.js';
-import { EntityId, type TierNumber } from '../../../shared/src/types.js';
+import { EntityId } from '../../../shared/src/types.js';
 import { radiusForTier, tierForAether } from '../../../shared/src/physics.js';
 import { circlesOverlap } from '../../../shared/src/math.js';
 
@@ -31,7 +31,7 @@ export function collisionSystem(world: World): void {
 
   for (const shard of world.sortedShards()) {
     if (!shard.alive) continue;
-    const r = radiusForTier(shard.tier as TierNumber);
+    const r = radiusForTier(shard.tier);
     for (const id of hash.queryNear(shard.pos.x, shard.pos.y)) {
       if (moteIds.has(id)) {
         const mote = world.motes.get(id);

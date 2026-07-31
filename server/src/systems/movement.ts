@@ -2,7 +2,7 @@
 // cursor via shared deterministic physics (LAW 1, LAW 2). Budget ≤0.3ms/tick.
 
 import type { World } from '../world.js';
-import type { PlayerId, Vec2, TierNumber } from '../../../shared/src/types.js';
+import type { PlayerId, Vec2 } from '../../../shared/src/types.js';
 import { stepShard, stepPulseCharge } from '../../../shared/src/physics.js';
 import { PULSE_CHARGE_MS_BY_TIER } from '../../../shared/src/constants.js';
 
@@ -24,7 +24,7 @@ export function movementSystem(world: World, inputs: ReadonlyMap<PlayerId, Movem
     const next = stepShard(
       { pos: shard.pos, vel: shard.vel },
       cursor,
-      shard.tier as TierNumber,
+      shard.tier,
       input?.accelMultiplier ?? 1,
     );
     shard.pos = next.pos;
@@ -32,7 +32,7 @@ export function movementSystem(world: World, inputs: ReadonlyMap<PlayerId, Movem
     if (!activeWaveEmitters.has(shard.playerId)) {
       shard.pulseCharge = stepPulseCharge(
         shard.pulseCharge,
-        PULSE_CHARGE_MS_BY_TIER[shard.tier as TierNumber],
+        PULSE_CHARGE_MS_BY_TIER[shard.tier],
       );
     }
   }

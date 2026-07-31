@@ -3,7 +3,7 @@
 // Bot behavior is driven by the room RNG → deterministic per seed (LAW 2).
 
 import type { World } from './world.js';
-import type { PlayerId, Vec2, TierNumber } from '../../shared/src/types.js';
+import type { PlayerId, Vec2 } from '../../shared/src/types.js';
 import { vDistSq } from '../../shared/src/math.js';
 import { PULSE_MAX_RADIUS_BY_TIER } from '../../shared/src/constants.js';
 import { generateFallbackName } from '../../shared/src/moderation/profanity.js';
@@ -69,15 +69,15 @@ export function decideBot(world: World, bot: BotBrain): BotDecision {
   // Aim error inversely proportional to skill (bracket-fair challenge).
   const err = (1 - bot.skill) * 80;
   const cursor = {
-    x: (best as Vec2).x + (world.rng.nextFloat() * 2 - 1) * err,
-    y: (best as Vec2).y + (world.rng.nextFloat() * 2 - 1) * err,
+    x: (best).x + (world.rng.nextFloat() * 2 - 1) * err,
+    y: (best).y + (world.rng.nextFloat() * 2 - 1) * err,
   };
 
   // Pulse: fire when charged and a lethal-tier target sits inside 70% of
   // max pulse radius; low-skill bots hesitate (skill-scaled chance).
   let pulsePressed = false;
   if (self.pulseCharge >= 100) {
-    const range = PULSE_MAX_RADIUS_BY_TIER[self.tier as TierNumber] * 0.7;
+    const range = PULSE_MAX_RADIUS_BY_TIER[self.tier] * 0.7;
     for (const other of world.sortedShards()) {
       if (other.playerId === self.playerId || !other.alive) continue;
       if (other.tier > self.tier) continue;

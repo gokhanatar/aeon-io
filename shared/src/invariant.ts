@@ -16,6 +16,7 @@ export function assert(
     if (!cond) throw new Error(`INVARIANT ${invariantId} failed: ${JSON.stringify(ctx ?? {})}`);
     return;
   }
+  // eslint-disable-next-line no-restricted-properties -- observability sampling, not simulation (LAW 2 exempt)
   if (Math.random() < SAMPLE_RATE) {
     if (!cond) log.error({ invariantId, ctx }, 'invariant.violation');
   }
@@ -31,5 +32,6 @@ export function assertEq<T>(
 }
 
 export function invariantSampler<T>(rate: number, fn: () => T): T | undefined {
+  // eslint-disable-next-line no-restricted-properties -- observability sampling, not simulation (LAW 2 exempt)
   return Math.random() < rate ? fn() : undefined;
 }

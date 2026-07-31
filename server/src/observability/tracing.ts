@@ -23,6 +23,7 @@ const NOOP_SPAN: Span = {
 /** Starts a sampled span. Critical-path span names: tick, input.decode,
  *  input.validate, snapshot.build, snapshot.send, db.write, match.end. */
 export function startSpan(name: string, attrs?: Record<string, unknown>): Span {
+  // eslint-disable-next-line no-restricted-properties -- trace sampling, not simulation (LAW 2 exempt)
   if (Math.random() >= SAMPLE_RATE) return NOOP_SPAN;
   const traceId = randomBytes(8).toString('hex');
   const startedAt = performance.now();

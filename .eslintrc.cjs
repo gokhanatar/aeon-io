@@ -13,6 +13,10 @@ module.exports = {
     'plugin:security/recommended-legacy',
   ],
   rules: {
+    // Numeric-index access on typed arrays/records trips this rule constantly;
+    // real injection surfaces are covered by prepared statements (I31/I32)
+    // and the no-dynamic-property-write review (decision D-045).
+    'security/detect-object-injection': 'off',
     '@typescript-eslint/no-floating-promises': 'error',
     '@typescript-eslint/no-explicit-any': 'error',
     '@typescript-eslint/switch-exhaustiveness-check': 'error',
