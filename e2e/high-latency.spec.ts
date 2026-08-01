@@ -20,6 +20,7 @@ test.describe('high-latency', () => {
     browser,
   }) => {
     void browser;
+    test.setTimeout(120_000);
     const browserForCdp = await chromium.launch();
     const context = await browserForCdp.newContext();
     const page = await context.newPage();
@@ -40,10 +41,14 @@ test.describe('high-latency', () => {
       await seedReturningPlayer(page);
 
       await page.goto('/');
-      await page.getByRole('button', { name: /play/i }).click();
+      await page.getByTestId('play').click();
 
       await expect
-        .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 20_000 })
+        // Throttled to a 250ms RTT with a constrained pipe, the bundle download
+        // plus handshake plus first snapshot legitimately takes far longer than
+        // on an unthrottled link — the assertion is that the match works at
+        // this latency, not that it starts as fast.
+        .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 60_000 })
         .toBe('ALIVE');
 
       // Local input feedback: measure from mousemove dispatch to the next

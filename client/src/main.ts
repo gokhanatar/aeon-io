@@ -82,6 +82,7 @@ if (overlay === null || canvas === null) {
 
 installStateHook();
 
+
 const hasWebSocket = typeof WebSocket !== 'undefined';
 const hasCanvas2d = canvas.getContext('2d') !== null;
 
@@ -90,6 +91,23 @@ const featureUnsupported = !hasWebSocket || !hasCanvas2d;
 const captivePortalMessage = document.createElement('div');
 captivePortalMessage.dataset['testid'] = 'captive-portal-message';
 captivePortalMessage.style.display = 'none';
+
+// Reconnect banner: the spec requires a visible "reconnecting…" state while
+// the client backs off and retries, so the player knows the session is being
+// recovered rather than frozen (CRASH RESILIENCE / client resilience).
+const reconnectingBanner = document.createElement('div');
+reconnectingBanner.dataset['testid'] = 'reconnecting-banner';
+reconnectingBanner.setAttribute('role', 'status');
+reconnectingBanner.setAttribute('aria-live', 'polite');
+reconnectingBanner.style.position = 'fixed';
+reconnectingBanner.style.top = '12px';
+reconnectingBanner.style.left = '50%';
+reconnectingBanner.style.transform = 'translateX(-50%)';
+reconnectingBanner.style.padding = '8px 16px';
+reconnectingBanner.style.background = '#0A0B14';
+reconnectingBanner.style.color = '#F8FAFC';
+reconnectingBanner.style.border = '1px solid #00D4D8';
+reconnectingBanner.style.display = 'none';
 
 const showCaptivePortalHint = (): void => {
   captivePortalMessage.textContent = t('captivePortal');
@@ -104,6 +122,13 @@ if (featureUnsupported) {
 }
 
 overlay.appendChild(captivePortalMessage);
+overlay.appendChild(reconnectingBanner);
+// Keep the reconnect banner in sync with the connection flag.
+reconnectingFlag.subscribe((active: boolean) => {
+  reconnectingBanner.textContent = t('reconnecting');
+  reconnectingBanner.style.display = active ? '' : 'none';
+});
+
 
 // ---------------------------------------------------------------------------
 // Renderer / camera / recorder / net / prediction
@@ -314,6 +339,7 @@ const runComplianceGatesThenShowMenu = async (): Promise<void> => {
     });
     overlay.replaceChildren();
     overlay.appendChild(captivePortalMessage);
+    overlay.appendChild(reconnectingBanner);
   }
 
   if (needsAgeGate()) {
@@ -328,6 +354,7 @@ const runComplianceGatesThenShowMenu = async (): Promise<void> => {
     });
     overlay.replaceChildren();
     overlay.appendChild(captivePortalMessage);
+    overlay.appendChild(reconnectingBanner);
   }
 
   showMenu();
@@ -516,7 +543,11 @@ const wireNetEvents = (client: NetClient): void => {
       transitionSafely('MATCH_END');
       showVictoryRecap(evt.echoesEarned, true);
     } else {
+      // Every match must end on a recap — leaving non-winners on a blank
+      // screen stranded them with no way to replay, export or return
+      // (spec: "Respawn button is always available after the recap").
       transitionSafely('MATCH_END');
+      showDeathRecap(t('youDied'), evt.echoesEarned);
     }
     clipRecorder.clear();
   });
@@ -570,6 +601,7 @@ const startMatchFlow = async (friendCode?: string): Promise<void> => {
     locale: getLocale(),
     cosmeticId,
     preferredRegion: region,
+    onReconnecting: (active) => reconnectingFlag.set(active),
   });
   wireNetEvents(net);
   net.connect();
@@ -603,6 +635,7 @@ const startSpectate = async (): Promise<void> => {
     locale: getLocale(),
     cosmeticId: 1,
     preferredRegion: region,
+    onReconnecting: (active) => reconnectingFlag.set(active),
   });
   net.events.on('snapshot', () => {
     if (fsm.state === 'CONNECTING') {
@@ -837,6 +870,9 @@ window.__aeonTest = {
     net.send({ type: MessageType.CLIENT_LEAVE });
     teardownInMatchChrome();
     transitionSafely('MATCH_END');
+    // Mount the same recap a real match end mounts — the hook must exercise
+    // the production path, not a shortcut that skips the screen under test.
+    showDeathRecap(t('youDied'), 0);
     await Promise.resolve();
   },
   version: buildHash(),

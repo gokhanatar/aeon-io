@@ -12,7 +12,7 @@ test.describe('reconnect', () => {
     await seedReturningPlayer(page);
 
     await page.goto('/');
-    await page.getByRole('button', { name: /play/i }).click();
+    await page.getByTestId('play').click();
 
     await expect
       .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 15_000 })

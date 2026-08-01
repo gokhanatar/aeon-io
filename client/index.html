@@ -57,6 +57,11 @@
         width: 100%;
         height: 100%;
         pointer-events: none;
+        /* Screens taller than the viewport (settings, shop) must scroll —
+           otherwise their lower controls are unreachable on short screens
+           and on a 1366x768 laptop (LAW 5). */
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
       #overlay > * {
         pointer-events: auto;

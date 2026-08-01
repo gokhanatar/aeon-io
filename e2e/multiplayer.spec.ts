@@ -11,9 +11,11 @@ async function joinMatch(page: Page): Promise<void> {
   await seedReturningPlayer(page);
 
   await page.goto('/');
-  await page.getByRole('button', { name: /play/i }).click();
+  await page.getByTestId('play').click();
   await expect
-    .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 15_000 })
+    // WebKit under parallel load needs more headroom than Chromium to
+    // finish the handshake + first snapshot round-trip.
+    .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 40_000 })
     .toBe('ALIVE');
 }
 

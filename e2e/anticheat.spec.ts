@@ -22,8 +22,14 @@ function guestToken(): string {
 async function readAnticheatRejections(): Promise<number> {
   const res = await fetch(METRICS_URL);
   const text = await res.text();
-  const match = /^aeon_anticheat_rejections_total\s+(\d+(?:\.\d+)?)/m.exec(text);
-  return match ? Number(match[1]) : 0;
+  // The counter is labelled by the violated invariant
+  // (aeon_anticheat_rejections_total{violated="I1"} 3), so sum every series.
+  let total = 0;
+  const re = /^aeon_anticheat_rejections_total(?:\{[^}]*\})?\s+(\d+(?:\.\d+)?)/gm;
+  for (const m of text.matchAll(re)) {
+    total += Number(m[1]);
+  }
+  return total;
 }
 
 test.describe('anticheat', () => {
@@ -47,12 +53,14 @@ test.describe('anticheat', () => {
             locale: 'en-US',
           }),
         );
-        ws.send(encode({ type: MessageType.CLIENT_JOIN, cosmeticId: 1, preferredRegion: '' }));
       });
 
       ws.on('message', (data: Buffer) => {
         const result = decode(new Uint8Array(data));
         if (result.ok && result.value.type === MessageType.SERVER_HELLO) {
+          // The server only accepts CLIENT_JOIN once the handshake has put
+          // the connection in its AUTHED phase, i.e. after SERVER_HELLO.
+          ws.send(encode({ type: MessageType.CLIENT_JOIN, cosmeticId: 1, preferredRegion: '' }));
           clearTimeout(timeout);
           resolve();
         }
@@ -78,7 +86,7 @@ test.describe('anticheat', () => {
         ws.send(
           encode({
             type: MessageType.CLIENT_INPUT,
-            seq: i,
+            seq: i + 1,
             cursor: { x: (i % 2 === 0 ? 1 : -1) * 999_999, y: (i % 2 === 0 ? 1 : -1) * 999_999 },
             buttons: 0,
           }),

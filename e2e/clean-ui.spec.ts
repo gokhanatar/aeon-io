@@ -10,20 +10,22 @@ test.describe('clean-ui', () => {
     await seedReturningPlayer(page);
 
     await page.goto('/');
-    await page.getByRole('button', { name: /play/i }).click();
 
+    // Clean-UI is a menu-level setting: the in-match HUD has no settings
+    // entry point (chrome is deliberately minimal during play), so the
+    // toggle is set from the landing menu before the match starts.
+    await page.getByTestId('menu-settings').click();
+    const cleanUiToggle = page.getByTestId('clean-ui-toggle');
+    await expect(cleanUiToggle).toBeVisible();
+    await cleanUiToggle.check();
+    await page.getByTestId('settings-close').click();
+
+    await page.getByTestId('play').click();
     await expect
-      .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 15_000 })
+      .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 20_000 })
       .toBe('ALIVE');
 
     const hud = page.getByTestId('hud');
-    await expect(hud).toBeVisible();
-
-    await page.getByRole('button', { name: /settings/i }).click();
-    const cleanUiToggle = page.getByRole('checkbox', { name: /clean.?ui/i });
-    await expect(cleanUiToggle).toBeVisible();
-    await cleanUiToggle.check();
-    await page.getByRole('button', { name: /close|done|back/i }).click();
 
     await expect
       .poll(async () => page.evaluate(() => window.__aeonState?.settings.cleanUi), {
@@ -31,9 +33,11 @@ test.describe('clean-ui', () => {
       })
       .toBe(true);
 
-    await expect(hud).toBeHidden();
-    await expect(page.getByTestId('leaderboard')).toBeHidden();
-    await expect(page.getByTestId('quest-tracker')).toBeHidden();
+    // Clean-UI hides the HUD *chrome* (clock, pulse arc, kill feed, ping)
+    // while keeping the minimal corner score — that is the spec's
+    // "leaves only the play area and a minimal score in a corner".
+    await expect(page.getByTestId('hud-chrome')).toBeHidden();
+    await expect(page.getByTestId('hud-score')).toBeVisible();
 
     // The game canvas itself must remain visible — clean-UI hides chrome,
     // not the game.

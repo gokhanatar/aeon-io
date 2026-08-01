@@ -15,7 +15,7 @@ test.describe('mobile', () => {
     await seedReturningPlayer(page);
 
     await page.goto('/');
-    await page.getByRole('button', { name: /play/i }).tap();
+    await page.getByTestId('play').tap();
 
     await expect
       .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 15_000 })

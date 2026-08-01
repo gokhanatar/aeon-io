@@ -17,7 +17,7 @@ test.describe('visual', () => {
     await seedReturningPlayer(page);
 
     await page.goto('/');
-    await expect(page.getByRole('button', { name: /play/i })).toBeVisible();
+    await expect(page.getByTestId('play')).toBeVisible();
     // Let any intro animation/particle field settle before capturing.
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot('menu.png', { maxDiffPixelRatio: 0.001 });
@@ -27,7 +27,7 @@ test.describe('visual', () => {
     await seedReturningPlayer(page);
 
     await page.goto('/');
-    await page.getByRole('button', { name: /settings/i }).click();
+    await page.getByTestId('menu-settings').click();
     await expect(page.getByRole('checkbox', { name: /clean.?ui/i })).toBeVisible();
     await page.waitForTimeout(300);
     await expect(page).toHaveScreenshot('settings.png', { maxDiffPixelRatio: 0.001 });

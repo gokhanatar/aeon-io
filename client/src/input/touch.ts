@@ -27,6 +27,18 @@ export const createPulseZoneElement = (labelText: string): HTMLButtonElement => 
   el.style.background = 'transparent';
   el.style.border = 'none';
   el.style.touchAction = 'none';
+  // The zone is a touch affordance only. On pointer devices it would sit
+  // invisibly over the lower-right third of every screen and swallow clicks
+  // on whatever is underneath (menu, settings, recap buttons), so it is
+  // hidden unless the device actually reports coarse-pointer input.
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
+  if (!isTouchDevice) {
+    el.style.display = 'none';
+    el.setAttribute('aria-hidden', 'true');
+    el.tabIndex = -1;
+  }
   return el;
 };
 

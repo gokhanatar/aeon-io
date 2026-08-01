@@ -29,7 +29,9 @@ type TransitionTable = Readonly<Record<AeonState, readonly AeonState[]>>;
 const TRANSITIONS: TransitionTable = {
   MENU: ['SETTINGS', 'CONNECTING', 'SPECTATING'],
   SETTINGS: ['MENU'],
-  CONNECTING: ['COUNTDOWN', 'ALIVE', 'MENU', 'RECONNECTING'],
+  // SPECTATING is reached from CONNECTING: /?spectate=1 opens the socket
+  // first and only becomes a spectator once the first snapshot arrives.
+  CONNECTING: ['COUNTDOWN', 'ALIVE', 'SPECTATING', 'MENU', 'RECONNECTING'],
   RECONNECTING: ['ALIVE', 'COUNTDOWN', 'MENU', 'DEAD', 'MATCH_END'],
   COUNTDOWN: ['ALIVE', 'RECONNECTING', 'MENU'],
   ALIVE: ['DEAD', 'MATCH_END', 'RECONNECTING', 'MENU'],

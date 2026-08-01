@@ -321,6 +321,10 @@ export interface ClientOptions {
   readonly cosmeticId: number;
   readonly preferredRegion: string;
   readonly pingIntervalMs?: number;
+  /** Called with true when the socket drops and a retry is scheduled, and
+   *  with false once a connection is re-established. Drives the visible
+   *  "reconnecting…" banner (CRASH RESILIENCE). */
+  readonly onReconnecting?: (active: boolean) => void;
 }
 
 const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000] as const;
@@ -394,6 +398,8 @@ export class NetClient {
       this.reconnectAttempt = 0;
       this.reconnectElapsedMs = 0;
       this.joined = false;
+      // The socket is live again — clear the "reconnecting…" banner.
+      this.opts.onReconnecting?.(false);
       this.send({
         type: MessageType.CLIENT_HELLO,
         protocolVersion: PROTOCOL_VERSION,
@@ -411,6 +417,7 @@ export class NetClient {
     ws.addEventListener('close', () => {
       this.stopPing();
       if (!this.manuallyClosed) {
+        this.opts.onReconnecting?.(true);
         this.scheduleReconnect();
       }
     });

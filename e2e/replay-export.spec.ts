@@ -14,7 +14,7 @@ test.describe('replay-export', () => {
     await seedReturningPlayer(page);
 
     await page.goto('/');
-    await page.getByRole('button', { name: /play/i }).click();
+    await page.getByTestId('play').click();
 
     await expect
       .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 15_000 })
@@ -31,7 +31,7 @@ test.describe('replay-export', () => {
       .poll(async () => page.evaluate(() => window.__aeonState?.current), { timeout: 20_000 })
       .toBe('MATCH_END');
 
-    const exportButton = page.getByRole('button', { name: /export|download replay/i });
+    const exportButton = page.getByTestId('death-export-replay');
     await expect(exportButton).toBeVisible();
 
     const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);

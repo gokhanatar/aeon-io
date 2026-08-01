@@ -159,6 +159,12 @@ export class Room {
     this.members.set(member.playerId, member);
     if (member.isSpectator) {
       this.spectators.add(member);
+      // Spectators own no shard, but they still need the room's current
+      // state to render anything at all — send a FULL snapshot immediately
+      // so the viewer isn't stuck on a blank field waiting for a delta it
+      // has no baseline for (D-049).
+      member.snapshotState.invalidateBaseline();
+      this.sendSnapshot(member, Date.now());
       return;
     }
     this.world.spawnShard(member.playerId, member.cosmeticId);
@@ -268,7 +274,10 @@ export class Room {
   private tickBody(nowUtc: number): void {
     switch (this.phase) {
       case 'FILLING': {
-        if (this.humanCount() >= 1) {
+        // A watching spectator is reason enough to start: otherwise a room
+        // entered only via /?spectate=1 would sit in FILLING forever and the
+        // viewer would never see a match (D-049).
+        if (this.humanCount() >= 1 || this.spectators.size > 0) {
           this.fillWithBots();
           this.transition('COUNTDOWN');
         }

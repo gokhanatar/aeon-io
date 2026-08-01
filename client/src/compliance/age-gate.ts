@@ -69,6 +69,7 @@ export const renderAgeGate = (
   const dialog = document.createElement('div');
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
+  dialog.dataset['testid'] = 'age-gate-dialog';
   dialog.setAttribute('aria-labelledby', 'aeon-agegate-title');
   dialog.style.display = 'flex';
   dialog.style.flexDirection = 'column';
@@ -92,6 +93,7 @@ export const renderAgeGate = (
   input.pattern = '[0-9]{4}';
   input.maxLength = 4;
   input.style.minHeight = '44px';
+  input.dataset['testid'] = 'age-gate-year';
   input.setAttribute('aria-label', t('ageGatePrompt'));
   dialog.appendChild(input);
 
@@ -101,6 +103,7 @@ export const renderAgeGate = (
   dialog.appendChild(hint);
 
   const confirmButton = document.createElement('button');
+  confirmButton.dataset['testid'] = 'age-gate-confirm';
   confirmButton.type = 'button';
   confirmButton.textContent = t('confirm');
   confirmButton.style.minWidth = '44px';

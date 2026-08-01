@@ -89,6 +89,7 @@ export const renderConsentBanner = (
   container.replaceChildren();
 
   const banner = document.createElement('div');
+  banner.dataset['testid'] = 'consent-banner';
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-modal', 'false');
   banner.setAttribute('aria-labelledby', 'aeon-consent-title');
@@ -169,6 +170,8 @@ export const renderConsentBanner = (
     onDone();
   });
 
+  declineButton.dataset['testid'] = 'consent-decline';
+  acceptButton.dataset['testid'] = 'consent-accept';
   buttonRow.appendChild(declineButton);
   buttonRow.appendChild(acceptButton);
   banner.appendChild(buttonRow);

@@ -39,6 +39,8 @@ export function attachSpectator(
 
 /** Message types a spectator may send. Anything else → disconnect. */
 export const SPECTATOR_ALLOWED_TYPES: ReadonlySet<number> = new Set([
+  0x10, // CLIENT_HELLO — the handshake itself (subscribe)
+  0x11, // CLIENT_JOIN — attaches the spectator to a room (subscribe)
   0x13, // CLIENT_ACK — needed for delta stream health
   0x15, // CLIENT_PING
   0x17, // CLIENT_LEAVE (unsubscribe)

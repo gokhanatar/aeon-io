@@ -19,22 +19,26 @@ test.describe('age-gate', () => {
 
   test('age gate appears for a DE region on first load', async ({ page }) => {
     await page.goto('/');
+    // Consent is the first gate; the age gate follows it (client/src/main.ts
+    // runComplianceGatesThenShowMenu).
+    await page.getByTestId('consent-accept').click();
     await expect(page.getByTestId('age-gate')).toBeVisible({ timeout: 10_000 });
   });
 
   test('entering an under-age birth year hides premium shop items', async ({ page }) => {
     await page.goto('/');
+    await page.getByTestId('consent-accept').click();
 
     const ageGate = page.getByTestId('age-gate');
     await expect(ageGate).toBeVisible({ timeout: 10_000 });
 
-    const yearInput = ageGate.getByLabel(/year|yıl|birth/i);
+    const yearInput = page.getByTestId('age-gate-year');
     await yearInput.fill(String(UNDER_AGE_BIRTH_YEAR));
-    await ageGate.getByRole('button', { name: /continue|confirm|submit/i }).click();
+    await page.getByTestId('age-gate-confirm').click();
 
     await expect(ageGate).toBeHidden();
 
-    await page.getByRole('button', { name: /shop|store/i }).click();
+    await page.getByTestId('menu-shop').click();
     await expect(page.getByTestId('shop')).toBeVisible();
 
     // Premium-tier cosmetics (echo_cost null, price_usd_cents set — ids
