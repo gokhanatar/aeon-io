@@ -10,6 +10,17 @@
     "client/tests/*.spec.ts"
   ],
   "project": ["shared/src/**/*.ts", "server/src/**/*.ts", "client/src/**/*.ts", "scripts/**/*.ts"],
+  "ignoreExportsUsedInFile": true,
+  "ignore": [
+    "shared/src/protocol.ts",
+    "shared/src/constants.ts",
+    "shared/src/math.ts",
+    "shared/src/regions.ts",
+    "shared/src/cultural-audit.ts",
+    "shared/src/payment-provider.ts",
+    "server/src/observability/metrics.ts",
+    "client/src/payment/adapters-future.ts"
+  ],
   "ignoreDependencies": [
     "@playwright/test",
     "@size-limit/file",
@@ -21,6 +32,9 @@
     "prettier",
     "size-limit",
     "ts-prune",
-    "pino-pretty"
+    "pino-pretty",
+    "husky",
+    "ws",
+    "@types/ws"
   ]
 }

@@ -22,7 +22,7 @@ import { needsAgeGate, renderAgeGate, isUnderAgeUser } from './compliance/age-ga
 import { effectiveRegion } from './region/select.js';
 import { setHighContrast, isHighContrast } from './a11y/high-contrast.js';
 import { setMonoAudio } from './a11y/mono-audio.js';
-import { announce } from './a11y/live-region.js';
+import { announce, announceAssertive } from './a11y/live-region.js';
 import { Renderer } from './render/canvas.js';
 import type { WorldView, RenderShard, RenderPoint, RenderWave } from './render/canvas.js';
 import { Camera } from './render/camera.js';
@@ -429,7 +429,11 @@ const showDeathRecap = (killerName: string, echoEarned: number): void => {
       survivalTimeLabel: `${Math.round(survivedMs / 1000)}s`,
       echoEarned,
     },
-    onRespawn: () => void startMatchFlow(),
+    onRespawn: () => {
+      // Punches through the engineered death silence (spec: respawn sting).
+      sfx.respawn();
+      void startMatchFlow();
+    },
     onExportReplay: () => {
       const matchId = String(Date.now());
       exportClip(clipRecorder, matchId);
@@ -569,13 +573,18 @@ const wireNetEvents = (client: NetClient): void => {
     }
   });
 
-  client.events.on('clip', () => {
-    // Clip-worthy moment detected server-side; the ring buffer already
-    // holds the relevant window, nothing further required here.
+  client.events.on('clip', (evt) => {
+    // The ring buffer already holds the window; the only extra work is the
+    // comeback stinger, whose trigger is a server-side detection (kind 2).
+    const COMEBACK_KIND = 2;
+    if (evt.kindCode === COMEBACK_KIND) {
+      sfx.comeback();
+      announce(t('victoryTitle'));
+    }
   });
 
   client.events.on('serverError', (evt) => {
-    announce(`${t('errorGeneric')}: ${evt.message}`);
+    announceAssertive(`${t('errorGeneric')}: ${evt.message}`);
   });
 
   client.events.on('rejected', (evt) => {

@@ -8,6 +8,7 @@ import { updateSettings } from '../persistence/settings.js';
 import type { Locale } from '../i18n/keys.js';
 import { LOCALES } from '../i18n/keys.js';
 import { setMonoAudio } from '../a11y/mono-audio.js';
+import { setRegionOverride } from '../region/select.js';
 import { setHighContrast } from '../a11y/high-contrast.js';
 import { listBindings, remapActions, setBinding } from '../input/remap.js';
 
@@ -277,9 +278,11 @@ export const mount = (container: HTMLElement, deps: SettingsDeps): SettingsHandl
   regionInput.value = settings.regionOverride ?? '';
   regionInput.style.minHeight = `${MIN_TAP_TARGET_PX}px`;
   regionInput.addEventListener('change', () => {
-    settings = updateSettings({
-      regionOverride: regionInput.value.length === 2 ? regionInput.value.toUpperCase() : null,
-    });
+    const override = regionInput.value.length === 2 ? regionInput.value.toUpperCase() : null;
+    settings = updateSettings({ regionOverride: override });
+    // The region layer owns its own storage key; writing only the settings
+    // blob left the override inert (region/select.ts never saw it).
+    setRegionOverride(override);
     deps.onChange(settings);
   });
   root.appendChild(regionInput);

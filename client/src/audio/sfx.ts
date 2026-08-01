@@ -6,9 +6,9 @@
 import { PULSE_CHARGE_MS_BY_TIER } from '../../../shared/src/constants.js';
 import { createVoices } from './synth.js';
 import type { Voices } from './synth.js';
-import { killStinger, victoryStinger, defeatArpeggio } from './stinger.js';
-import { engineeredSilence } from './silence.js';
-import { registerMasterVolumeNode, setMasterVolume } from './mix.js';
+import { killStinger, victoryStinger, defeatArpeggio, comebackStinger } from './stinger.js';
+import { engineeredSilence, respawnPunch } from './silence.js';
+import { registerMasterVolumeNode, setMasterVolume, duckMusic } from './mix.js';
 
 const A4_HZ = 440;
 const MAX_COMBO_SEMITONES = 24;
@@ -106,7 +106,30 @@ export const sfx = {
     if (!voices) {
       return;
     }
+    // Dense combat: the SFX bus side-chains the music bus (-3dB) so the
+    // stinger cuts through — spec MASTER MIX.
+    duckMusic();
     void killStinger(voices);
+  },
+
+  /** Comeback stinger: a rising semitone glissando played at the moment a
+   *  player turns a losing position around (spec STINGERS). */
+  comeback(): void {
+    const voices = safeVoices();
+    if (!voices) {
+      return;
+    }
+    void comebackStinger(voices);
+  },
+
+  /** Respawn sting: punches through the engineered silence so coming back
+   *  to life reads as an event (spec ENGINEERED SILENCE). */
+  respawn(): void {
+    const voices = safeVoices();
+    if (!voices) {
+      return;
+    }
+    respawnPunch(voices);
   },
 
   /** Mote pickup: pluck at A4 + 2 semitones per consecutive pickup within
@@ -133,6 +156,7 @@ export const sfx = {
     if (!voices) {
       return;
     }
+    duckMusic();
     try {
       voices.noise.triggerAttackRelease(0.02);
     } catch {

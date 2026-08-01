@@ -100,6 +100,8 @@ async function main(): Promise<void> {
 
   let refusedCount = 0;
 
+  let shuttingDown = false;
+
   function openConnection(index: number): void {
     const stat = stats[index] as ConnStats;
     let ws: InstanceType<typeof WebSocket>;
@@ -164,6 +166,12 @@ async function main(): Promise<void> {
 
     ws.on('close', () => {
       stat.connected = false;
+      // A 6-minute match ends by design; a soak run must keep offering load
+      // afterwards rather than bleeding connections, so reopen unless the
+      // run itself is finishing.
+      if (!shuttingDown) {
+        setTimeout(() => openConnection(index), 500);
+      }
     });
   }
 
@@ -218,6 +226,7 @@ async function main(): Promise<void> {
     return;
   }
 
+  shuttingDown = true;
   process.stdout.write('LOAD-TEST SUMMARY:\n');
   process.stdout.write(`  conns OK: ${okConns}/${conns}\n`);
   process.stdout.write(`  errors: ${errored}\n`);

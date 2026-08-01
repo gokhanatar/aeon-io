@@ -11,10 +11,13 @@ import { test, expect, chromium } from '@playwright/test';
 import { seedReturningPlayer } from './helpers.js';
 
 test.describe('high-latency', () => {
-  test.skip(
-    ({ browserName }) => browserName !== 'chromium',
-    'CDP network emulation requires Chromium',
-  );
+  // This spec drives its own desktop Chromium over CDP, so it is meaningful
+  // exactly once. Running it again under the mobile projects would launch a
+  // second desktop browser against the same dev server for no added signal.
+  // This spec drives its own desktop Chromium over CDP, so it is meaningful
+  // exactly once. Running it again under the mobile projects would launch a
+  // second desktop browser against the same dev server for no added signal.
+  test.skip(({ isMobile }) => isMobile === true, 'CDP emulation runs on desktop Chromium only');
 
   test('match stays ALIVE and input feedback stays under 16ms at 250ms RTT', async ({
     browser,
@@ -40,7 +43,9 @@ test.describe('high-latency', () => {
 
       await seedReturningPlayer(page);
 
-      await page.goto('/');
+      // A private friend-code room keeps this run off the shared matchmaker
+      // queue, so a room already filled by earlier specs cannot starve it.
+      await page.goto('/?code=HILATE');
       await page.getByTestId('play').click();
 
       await expect
