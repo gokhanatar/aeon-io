@@ -12,3 +12,5 @@ reports/
 playwright-report/
 test-results/
 docs/sbom/*.json
+.lighthouseci/
+reports/

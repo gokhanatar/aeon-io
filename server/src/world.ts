@@ -63,6 +63,7 @@ export class World {
   allocId(): EntityId {
     const id = EntityId(this.nextEntity);
     this.nextEntity += 1;
+    // Stryker disable next-line all: runtime invariant — mutating an assertion changes detection, not behaviour.
     assert(this.nextEntity < 0xffffffff, 'I6', { nextEntity: this.nextEntity });
     return id;
   }

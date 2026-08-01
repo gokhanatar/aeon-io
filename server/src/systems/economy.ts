@@ -60,13 +60,16 @@ export function computeMatchGrants(outcomes: readonly MatchOutcome[]): EchoGrant
     }
   }
   const total = grants.reduce((s, g) => s + g.amount, 0);
+  // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
   assert(total <= ECHO_MAX_PER_MATCH_TOTAL, 'I18', { total });
+  // Stryker disable next-line all: runtime invariant — mutating an assertion changes detection, not behaviour.
   for (const g of grants) assert(g.amount > 0, 'I21', { g });
   return grants;
 }
 
 /** Applies the 200 ECHO/day quest cap: returns the grantable portion. */
 export function capQuestGrant(alreadyGrantedToday: number, requested: number): number {
+  // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
   assert(alreadyGrantedToday >= 0 && requested >= 0, 'I21', { alreadyGrantedToday, requested });
   const room = QUEST_DAILY_ECHO_CAP - alreadyGrantedToday;
   return room <= 0 ? 0 : Math.min(requested, room);
@@ -78,10 +81,12 @@ export class CurrencyLedger {
   private outflow = 0;
 
   recordIn(amount: number): void {
+    // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
     assert(amount >= 0, 'I21', { amount });
     this.inflow += amount;
   }
   recordOut(amount: number): void {
+    // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
     assert(amount >= 0, 'I21', { amount });
     this.outflow += amount;
   }

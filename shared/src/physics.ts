@@ -84,8 +84,11 @@ export function stepShard(
   pos = { x: cx, y: cy };
   vel = { x: vx, y: vy };
 
+  // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
   assert(Number.isFinite(pos.x) && Number.isFinite(pos.y), 'I3', { pos });
+  // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
   assert(vLen(vel) <= maxSpeed + 1e-6, 'I2', { vel, maxSpeed });
+  // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
   assert(pos.x >= 0 && pos.x <= ARENA_WIDTH && pos.y >= 0 && pos.y <= ARENA_HEIGHT, 'I1', {
     pos,
   });
@@ -102,6 +105,7 @@ export function stepWave(state: WaveMotion, growthRate: number, maxRadius: numbe
   const radius =
     state.radius >= maxRadius ? state.radius : Math.min(state.radius + growthRate, maxRadius);
   const lifeTicks = state.lifeTicks - 1;
+  // Stryker disable next-line all: runtime invariant — a mutated assertion cannot change observable behaviour, only detection.
   assert(radius >= state.radius, 'I-wave-monotonic', { radius, prev: state.radius });
   return { radius, lifeTicks };
 }

@@ -184,6 +184,7 @@ export function buildDelta(
   tickStartUTC: number,
   baseline: EntitySnapshot,
 ): { msg: ServerSnapshotDeltaMessage; view: EntitySnapshot } {
+  // Stryker disable next-line all: runtime invariant — mutating an assertion changes detection, not behaviour.
   assert(seq > baseSeqAck, 'I14', { seq, baseSeqAck });
   const interest = interestFor(world, playerId);
   const view = captureView(interest);

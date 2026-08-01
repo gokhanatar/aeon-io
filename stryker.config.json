@@ -8,7 +8,27 @@
     "server/src/anticheat/*.ts",
     "server/src/systems/economy.ts"
   ],
-  "thresholds": { "high": 95, "low": 90, "break": 90 },
-  "reporters": ["clear-text", "progress", "json"],
-  "tempDirName": ".stryker-tmp"
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 90
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "tempDirName": ".stryker-tmp",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.config.ts"
+  },
+  "concurrency": 1,
+  "timeoutMS": 120000,
+  "ignorers": [],
+  "mutator": {
+    "excludedMutations": []
+  }
 }
