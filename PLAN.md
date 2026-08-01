@@ -26,19 +26,30 @@ Proje: `/Users/neslihan/Desktop/aeon-io/` · Git: 3 commit · Rapor: `docs/defin
 - [x] 13. Faz 16+17+18: compliance (27 AB + 13 ülke), regions, cultural-audit (build assert),
         payment-provider + stripe-stub, moderation (NFKC + lookalike + 12 dil)
 - [x] 14. i18n: 12 dil tam çeviri + loader/plural/rtl/number/datetime/bidi
-- [x] 15. Faz 0: 45 doküman + decisions-log (45 karar)
+- [x] 15. Faz 0: 45 doküman + decisions-log (52 karar)
 - [x] 16. Faz 19+20: 7 script, deploy.sh, Caddyfile, systemd unit, README, LAUNCH, e2e 11 spec
-- [x] 17. Faz 15+21: Entegrasyon + DoD raporu (238/250 doğrulanmış)
+- [x] 17. Faz 15+21: Entegrasyon + DoD raporu (247/250 doğrulanmış)
 
-## Nihai doğrulama sonuçları
+## Nihai doğrulama sonuçları (2. tur — tarayıcılar kurulduktan sonra)
+- **E2E: 36/36 YEŞİL** (Chromium + Pixel 7 + iPhone 14) — ilk gerçek koşumda
+  **10 gerçek entegrasyon hatası** ortaya çıktı, hepsi düzeltildi
+- **Mutasyon skoru: %90.61** (eşik %90) — %77.07'den 138 yeni dal/kenar testiyle
+- **Lighthouse: Perf 99 / A11y 100 / BP 96 / SEO 100**
+- **33 dakikalık soak: RSS oranı 0.992** (bütçe 1.10), 0 panic, 0 WS hatası
+- **DoD: 247/250** doğrulanmış (2 madde donanım/VPS gerektiriyor)
+
+## Birinci tur sonuçları
 - typecheck: 0 hata (3 paket) · lint: 0 hata 0 uyarı · **263 test / 32 dosya YEŞİL**
 - build: ✓ · first paint **32.45 KB** (bütçe 50) · tick p99 **0.189ms** (bütçe 8)
 - fuzz 60sn: 2.073.670 iterasyon, 0 crash, 0 hang · replay determinizm: PASS
 - madge: 0 döngü · pnpm audit: 0 açık (ws 8.21.0'a yükseltildi) · SBOM: 655 bileşen
 - Canlı sunucu: 6/6 bağlantı, 0 hata, 0 tick panic, 0 invariant ihlali, tüm tick'ler <8ms
 
-## Bu ortamda koşulamayan 10 madde (DoD'de tek tek işaretli, komutları yazılı)
-Playwright E2E (browser indirilemedi — disk), Stryker mutation, Lighthouse, 30dk soak,
+## Bu ortamda koşulamayan 2 madde (DoD'de işaretli)
+Hedef donanımda FPS ölçümü (2020 orta-seviye dizüstü gerekiyor) ve gerçek VPS deploy
+(VPS gerekiyor). İkisi de eksik uygulama değil, ölçüm.
+
+## (Eski, artık geçersiz) ilk turda koşulamayanlar
 hedef donanımda FPS ölçümü, gerçek VPS deploy, marka veritabanı araması (docs/trademark.md
 tüm yargı bölgelerini "unverified" işaretler — uydurma yapılmadı).
 
