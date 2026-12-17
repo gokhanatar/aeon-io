@@ -14,3 +14,8 @@ test-results/
 docs/sbom/*.json
 .lighthouseci/
 reports/
+
+# Local SQLite data of the game server (server/data/aeon.db was committed)
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
