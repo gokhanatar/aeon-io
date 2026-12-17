@@ -48,6 +48,12 @@ import { TICK_MS } from '../../shared/src/constants.js';
 import { VERSION_STRING } from '../../shared/src/version.js';
 
 const PORT = Number(process.env.AEON_PORT ?? 8787);
+// In production only the local Caddy proxy should reach the server, so
+// /admin and /metrics stay behind its localhost-only rules even when no
+// host firewall is active (deploy.sh skips ufw when it is inactive).
+// Set AEON_HOST=0.0.0.0 to listen on all interfaces on purpose.
+const HOST =
+  process.env.AEON_HOST ?? (process.env.NODE_ENV === 'production' ? '127.0.0.1' : undefined);
 
 const db = openDb();
 seedCosmetics(db);
@@ -287,7 +293,7 @@ setInterval(
   6 * 60 * 60 * 1000,
 ).unref();
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, HOST, () => {
   readiness.wsListening = true;
   log.info({ port: PORT, version: VERSION_STRING }, 'server.listening');
 });
