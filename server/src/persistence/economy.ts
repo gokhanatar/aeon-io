@@ -81,6 +81,13 @@ export function grantPremium(db: Db, guestToken: string, cosmeticId: number): bo
     .prepare("SELECT 1 FROM cosmetics WHERE id = ? AND tier = 'premium'")
     .get(cosmeticId);
   if (!cosmetic) return false;
+  // The account must exist (foreign key) and must not be deleted or under
+  // age: the premium section is hidden for minors in the client, and the
+  // server must enforce the same rule.
+  const account = db
+    .prepare('SELECT under_age FROM accounts WHERE guest_token = ? AND deleted_at IS NULL')
+    .get(guestToken) as { under_age: number } | undefined;
+  if (!account || account.under_age === 1) return false;
   db.prepare(
     "INSERT OR IGNORE INTO account_cosmetics (guest_token, cosmetic_id, acquired_at, acquired_via) VALUES (?, ?, ?, 'purchase')",
   ).run(guestToken, cosmeticId, new Date().toISOString());

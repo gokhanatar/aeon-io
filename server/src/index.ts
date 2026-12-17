@@ -4,6 +4,7 @@
 // drives all rooms from a single monotonic interval.
 
 import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { openDb } from './persistence/db.js';
 import { seedCosmetics, allCosmetics } from './persistence/cosmetics.js';
@@ -41,12 +42,18 @@ import {
 } from './observability/metrics.js';
 import { log, logErr } from './observability/logging.js';
 import { installShutdown } from './lifecycle/shutdown.js';
-import { admitConnection } from './lifecycle/ratelimit-tier.js';
+import { admitConnection, clientIp } from './lifecycle/ratelimit-tier.js';
 import { startSpan } from './observability/tracing.js';
 import { TICK_MS } from '../../shared/src/constants.js';
 import { VERSION_STRING } from '../../shared/src/version.js';
 
 const PORT = Number(process.env.AEON_PORT ?? 8787);
+// In production only the local Caddy proxy should reach the server, so
+// /admin and /metrics stay behind its localhost-only rules even when no
+// host firewall is active (deploy.sh skips ufw when it is inactive).
+// Set AEON_HOST=0.0.0.0 to listen on all interfaces on purpose.
+const HOST =
+  process.env.AEON_HOST ?? (process.env.NODE_ENV === 'production' ? '127.0.0.1' : undefined);
 
 const db = openDb();
 seedCosmetics(db);
@@ -100,7 +107,27 @@ function onMatchEnd(roomId: number, report: RoomEndReport): void {
 }
 
 // --- HTTP routes ---
+// A synchronous throw inside a route (for example a SQLite constraint error)
+// would reach process 'uncaughtException', which exits the whole game
+// server. Catch it here and answer 500 so one bad request cannot stop every
+// running match.
 const httpServer = createServer((req, res) => {
+  try {
+    routeHttp(req, res);
+  } catch (error) {
+    log.error(
+      {
+        path: req.url?.split('?')[0],
+        error: error instanceof Error ? error.message : String(error),
+      },
+      'http.route.error',
+    );
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
+  }
+});
+
+function routeHttp(req: IncomingMessage, res: ServerResponse): void {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   const path = url.pathname;
 
@@ -213,12 +240,12 @@ const httpServer = createServer((req, res) => {
   }
   res.writeHead(404, { 'content-type': 'text/plain' });
   res.end('not found');
-});
+}
 
 // --- WebSocket ---
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048 });
 httpServer.on('upgrade', (req, socket, head) => {
-  const ip = req.socket.remoteAddress ?? 'unknown';
+  const ip = clientIp(req);
   if (!admitConnection(ip)) {
     socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n');
     socket.destroy();
@@ -266,7 +293,7 @@ setInterval(
   6 * 60 * 60 * 1000,
 ).unref();
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, HOST, () => {
   readiness.wsListening = true;
   log.info({ port: PORT, version: VERSION_STRING }, 'server.listening');
 });

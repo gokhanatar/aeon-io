@@ -11,8 +11,25 @@ import { log } from '../observability/logging.js';
 const SESSION_KEY = randomBytes(32);
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
-function adminSecret(): string {
-  return process.env.AEON_ADMIN_SECRET ?? 'change-me-on-deploy';
+const PLACEHOLDER_SECRET = 'change-me-on-deploy';
+
+/** Returns the configured admin secret, or null when it is missing or still
+ *  the public placeholder from .env.example. With null, login is refused
+ *  (fail closed): deploy.sh does not write AEON_ADMIN_SECRET, so the old
+ *  fallback made the published placeholder a working password. */
+function adminSecret(): string | null {
+  const secret = process.env.AEON_ADMIN_SECRET;
+  if (secret === undefined || secret.length === 0 || secret === PLACEHOLDER_SECRET) return null;
+  return secret;
+}
+
+/** Constant-time compare of two strings of any length. Hashing both sides
+ *  gives equal-length buffers, so timingSafeEqual never throws (it throws a
+ *  RangeError on unequal lengths, which crashed the process before). */
+function secretsEqual(provided: string, expected: string): boolean {
+  const a = createHmac('sha256', SESSION_KEY).update(provided).digest();
+  const b = createHmac('sha256', SESSION_KEY).update(expected).digest();
+  return timingSafeEqual(a, b);
 }
 
 function sign(payload: string): string {
@@ -56,9 +73,8 @@ export function handleAdminLogin(req: IncomingMessage, res: ServerResponse): voi
     const body = Buffer.concat(chunks).toString('utf8');
     const provided = new URLSearchParams(body).get('secret') ?? '';
     const expected = adminSecret();
-    const a = Buffer.from(provided.padEnd(64, ' '));
-    const b = Buffer.from(expected.padEnd(64, ' '));
-    if (provided.length > 0 && timingSafeEqual(a, b)) {
+    if (expected === null) log.error('admin.login.disabled: AEON_ADMIN_SECRET is not set');
+    if (expected !== null && provided.length > 0 && secretsEqual(provided, expected)) {
       issueAdminCookie(res);
       res.writeHead(303, { location: '/admin' });
       res.end();
