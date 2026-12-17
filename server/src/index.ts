@@ -42,7 +42,7 @@ import {
 } from './observability/metrics.js';
 import { log, logErr } from './observability/logging.js';
 import { installShutdown } from './lifecycle/shutdown.js';
-import { admitConnection } from './lifecycle/ratelimit-tier.js';
+import { admitConnection, clientIp } from './lifecycle/ratelimit-tier.js';
 import { startSpan } from './observability/tracing.js';
 import { TICK_MS } from '../../shared/src/constants.js';
 import { VERSION_STRING } from '../../shared/src/version.js';
@@ -239,7 +239,7 @@ function routeHttp(req: IncomingMessage, res: ServerResponse): void {
 // --- WebSocket ---
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048 });
 httpServer.on('upgrade', (req, socket, head) => {
-  const ip = req.socket.remoteAddress ?? 'unknown';
+  const ip = clientIp(req);
   if (!admitConnection(ip)) {
     socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n');
     socket.destroy();

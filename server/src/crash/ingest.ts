@@ -8,6 +8,7 @@ import { storeCrash } from '../persistence/crashes.js';
 import { crashesReported } from '../observability/metrics.js';
 import { log } from '../observability/logging.js';
 import { TokenBucket } from '../anticheat/ratelimit.js';
+import { clientIp } from '../lifecycle/ratelimit-tier.js';
 import {
   CRASH_INGEST_PER_MIN,
   CRASH_INGEST_MAX_BYTES,
@@ -60,7 +61,7 @@ export function handleCrashIngest(db: Db, req: IncomingMessage, res: ServerRespo
     res.end();
     return;
   }
-  const ip = req.socket.remoteAddress ?? 'unknown';
+  const ip = clientIp(req);
   if (!bucketFor(ip, nowMs).tryConsume(nowMs)) {
     res.writeHead(429);
     res.end();
