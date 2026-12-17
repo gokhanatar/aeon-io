@@ -148,7 +148,20 @@ export function handleConnection(
       conn.phase = 'CLOSED';
       return;
     }
-    dispatch(conn, decoded.value, spectator, friendCode, deps, now);
+    // A throw here (for example a SQLite error in ensureAccount or a report
+    // insert) would become an uncaughtException and exit the whole server.
+    // Drop only this connection instead.
+    try {
+      dispatch(conn, decoded.value, spectator, friendCode, deps, now);
+    } catch (error) {
+      wsErrors.inc();
+      log.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        'ws.dispatch.error',
+      );
+      ws.close(1011);
+      conn.phase = 'CLOSED';
+    }
   });
 
   ws.on('error', () => {

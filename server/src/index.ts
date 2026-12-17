@@ -4,6 +4,7 @@
 // drives all rooms from a single monotonic interval.
 
 import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { openDb } from './persistence/db.js';
 import { seedCosmetics, allCosmetics } from './persistence/cosmetics.js';
@@ -100,7 +101,27 @@ function onMatchEnd(roomId: number, report: RoomEndReport): void {
 }
 
 // --- HTTP routes ---
+// A synchronous throw inside a route (for example a SQLite constraint error)
+// would reach process 'uncaughtException', which exits the whole game
+// server. Catch it here and answer 500 so one bad request cannot stop every
+// running match.
 const httpServer = createServer((req, res) => {
+  try {
+    routeHttp(req, res);
+  } catch (error) {
+    log.error(
+      {
+        path: req.url?.split('?')[0],
+        error: error instanceof Error ? error.message : String(error),
+      },
+      'http.route.error',
+    );
+    if (!res.headersSent) res.writeHead(500);
+    res.end();
+  }
+});
+
+function routeHttp(req: IncomingMessage, res: ServerResponse): void {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   const path = url.pathname;
 
@@ -213,7 +234,7 @@ const httpServer = createServer((req, res) => {
   }
   res.writeHead(404, { 'content-type': 'text/plain' });
   res.end('not found');
-});
+}
 
 // --- WebSocket ---
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048 });
