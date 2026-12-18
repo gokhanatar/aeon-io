@@ -1,60 +1,60 @@
-# ÆON.IO — Uygulama Planı (MASTER_PROMPT_v5.md → tam uygulama) — TAMAMLANDI
+# ÆON.IO — Implementation Plan (MASTER_PROMPT_v5.md → full implementation) — COMPLETE
 
-Kaynak: `/Users/neslihan/Desktop/MASTER_PROMPT_v5.md` (v5.0 Specified Edition, 5350 satır)
-Proje: `/Users/neslihan/Desktop/aeon-io/` · Git: 3 commit · Rapor: `docs/definition-of-done.md`
+Source: `MASTER_PROMPT_v5.md` (v5.0 Specified Edition, 5,350 lines)
+Report: `docs/definition-of-done.md`
 
-## Görev Listesi — 17/17 TAMAM
+## Task List — 17/17 DONE
 
-- [x] 1. Spec okuması (protokol, foundational kod, ekonomi, invariant, DoD dahil tüm bölümler)
-- [x] 2. Faz 1: Scaffold — workspace, strict tsconfig, eslint+security, prettier, husky kapıları,
-        stryker/size-limit/lighthouse/knip configleri, 8 foundational dosya (BİREBİR)
-- [x] 3. Faz 2: Deterministic core — math, physics (transcendental-free), palette + testler
-- [x] 4. Faz 3: Server core — ECS-lite world, room FSM 20Hz, matchmaker+bot AI, 8 sistem
-- [x] 5. Faz 4: Netcode — transport FSM, input buffer (200/400ms lag comp), snapshot delta/full
-        (byte layout birebir), AoI culling (2KB cap garantili), reconciliation
-- [x] 6. Faz 5+6: fuzz (60sn/2.07M iterasyon/0 crash), differential (1k senaryo bit-identik),
-        chaos (5 senaryo), anticheat 6 modül + adversarial + property testleri
-- [x] 7. Faz 7: better-sqlite3 WAL, 6 migration, prepared-statement modüller,
-        /api/crash (anonimize + rate limit + circuit breaker), maç kalıcılaştırma (test edildi)
-- [x] 8. Faz 8: Client — 15 render modülü, net (prediction+reconcile+lag), 5 input modülü,
-        13 UI ekranı, FSM, main.ts (5 saniyelik onboarding birebir)
-- [x] 9. Faz 9+10: Audio 7 modül (Tone.js presetleri birebir, 3 stem, engineered silence) + juice
-- [x] 10. Faz 11: Ekonomi denklemleri birebir + 1M Monte Carlo + 30 kozmetik + shop UI
-- [x] 11. Faz 12+13: clip-detector, spectator, replay export, friend code, marketing assets,
-        name filter, 12-emote wheel, report, admin panel, shadow-ban
-- [x] 12. Faz 14: pino (redact'li), prom metrics tam katalog, healthz/readyz, tracing %1, drain
-- [x] 13. Faz 16+17+18: compliance (27 AB + 13 ülke), regions, cultural-audit (build assert),
-        payment-provider + stripe-stub, moderation (NFKC + lookalike + 12 dil)
-- [x] 14. i18n: 12 dil tam çeviri + loader/plural/rtl/number/datetime/bidi
-- [x] 15. Faz 0: 45 doküman + decisions-log (52 karar)
-- [x] 16. Faz 19+20: 7 script, deploy.sh, Caddyfile, systemd unit, README, LAUNCH, e2e 11 spec
-- [x] 17. Faz 15+21: Entegrasyon + DoD raporu (247/250 doğrulanmış)
+- [x] 1. Spec review (every section, including protocol, foundational code, economy, invariants and DoD)
+- [x] 2. Phase 1: Scaffold — workspace, strict tsconfig, eslint + security, prettier, husky gates,
+        stryker / size-limit / lighthouse / knip configs, 8 foundational files (verbatim)
+- [x] 3. Phase 2: Deterministic core — math, physics (transcendental-free), palette + tests
+- [x] 4. Phase 3: Server core — ECS-lite world, 20 Hz room FSM, matchmaker + bot AI, 8 systems
+- [x] 5. Phase 4: Netcode — transport FSM, input buffer (200/400 ms lag compensation), delta/full snapshots
+        (byte layout verbatim), AoI culling (2 KB cap guaranteed), reconciliation
+- [x] 6. Phases 5+6: fuzzing (60 s / 2.07M iterations / 0 crashes), differential (1k bit-identical scenarios),
+        chaos (5 scenarios), 6 anti-cheat modules + adversarial and property tests
+- [x] 7. Phase 7: better-sqlite3 WAL, 6 migrations, prepared-statement modules,
+        /api/crash (anonymization + rate limit + circuit breaker), match persistence (tested)
+- [x] 8. Phase 8: Client — 15 render modules, networking (prediction + reconciliation + lag), 5 input modules,
+        13 UI screens, FSM, main.ts (5-second onboarding, verbatim)
+- [x] 9. Phases 9+10: Audio, 7 modules (Tone.js presets verbatim, 3 stems, engineered silence) + juice
+- [x] 10. Phase 11: Economy equations verbatim + 1M-run Monte Carlo + 30 cosmetics + shop UI
+- [x] 11. Phases 12+13: clip detector, spectator mode, replay export, friend codes, marketing assets,
+        name filter, 12-emote wheel, reporting, admin panel, shadow-ban
+- [x] 12. Phase 14: pino (with redaction), full Prometheus metrics catalog, healthz/readyz, 1% tracing, drain
+- [x] 13. Phases 16+17+18: compliance (27 EU + 13 countries), regions, cultural audit (build assert),
+        payment provider + Stripe stub, moderation (NFKC + lookalikes + 12 languages)
+- [x] 14. i18n: 12 fully translated languages + loader / plurals / RTL / number / datetime / bidi
+- [x] 15. Phase 0: 45 documents + decisions log (52 decisions)
+- [x] 16. Phases 19+20: 7 scripts, deploy.sh, Caddyfile, systemd unit, README, LAUNCH, 11 e2e specs
+- [x] 17. Phases 15+21: Integration + DoD report (247/250 verified)
 
-## Nihai doğrulama sonuçları (2. tur — tarayıcılar kurulduktan sonra)
-- **E2E: 36/36 YEŞİL** (Chromium + Pixel 7 + iPhone 14) — ilk gerçek koşumda
-  **10 gerçek entegrasyon hatası** ortaya çıktı, hepsi düzeltildi
-- **Mutasyon skoru: %90.61** (eşik %90) — %77.07'den 138 yeni dal/kenar testiyle
+## Final verification results (round 2 — after browsers were installed)
+- **E2E: 36/36 GREEN** (Chromium + Pixel 7 + iPhone 14) — the first real run surfaced
+  **10 real integration bugs**, all fixed
+- **Mutation score: 90.61%** (threshold 90%) — up from 77.07% with 138 new branch/edge tests
 - **Lighthouse: Perf 99 / A11y 100 / BP 96 / SEO 100**
-- **33 dakikalık soak: RSS oranı 0.992** (bütçe 1.10), 0 panic, 0 WS hatası
-- **DoD: 247/250** doğrulanmış (2 madde donanım/VPS gerektiriyor)
+- **33-minute soak: RSS ratio 0.992** (budget 1.10), 0 panics, 0 WebSocket errors
+- **DoD: 247/250** verified (2 items require hardware / a VPS)
 
-## Birinci tur sonuçları
-- typecheck: 0 hata (3 paket) · lint: 0 hata 0 uyarı · **263 test / 32 dosya YEŞİL**
-- build: ✓ · first paint **32.45 KB** (bütçe 50) · tick p99 **0.189ms** (bütçe 8)
-- fuzz 60sn: 2.073.670 iterasyon, 0 crash, 0 hang · replay determinizm: PASS
-- madge: 0 döngü · pnpm audit: 0 açık (ws 8.21.0'a yükseltildi) · SBOM: 655 bileşen
-- Canlı sunucu: 6/6 bağlantı, 0 hata, 0 tick panic, 0 invariant ihlali, tüm tick'ler <8ms
+## Round 1 results
+- typecheck: 0 errors (3 packages) · lint: 0 errors, 0 warnings · **263 tests / 32 files GREEN**
+- build: ✓ · first paint **32.45 KB** (budget 50) · tick p99 **0.189 ms** (budget 8)
+- 60 s fuzz: 2,073,670 iterations, 0 crashes, 0 hangs · replay determinism: PASS
+- madge: 0 cycles · pnpm audit: 0 vulnerabilities (ws upgraded to 8.21.0) · SBOM: 655 components
+- Live server: 6/6 connections, 0 errors, 0 tick panics, 0 invariant violations, every tick < 8 ms
 
-## Bu ortamda koşulamayan 2 madde (DoD'de işaretli)
-Hedef donanımda FPS ölçümü (2020 orta-seviye dizüstü gerekiyor) ve gerçek VPS deploy
-(VPS gerekiyor). İkisi de eksik uygulama değil, ölçüm.
+## 2 items that could not run in this environment (flagged in the DoD)
+FPS measurement on target hardware (requires a 2020 mid-range laptop) and a real VPS deployment
+(requires a VPS). Neither is missing implementation; both are measurements.
 
-## (Eski, artık geçersiz) ilk turda koşulamayanlar
-hedef donanımda FPS ölçümü, gerçek VPS deploy, marka veritabanı araması (docs/trademark.md
-tüm yargı bölgelerini "unverified" işaretler — uydurma yapılmadı).
+## (Old, superseded) items that could not run in round 1
+FPS measurement on target hardware, real VPS deployment, trademark database search (docs/trademark.md
+marks every jurisdiction as "unverified" — nothing was fabricated).
 
-## Sonraki adımlar (kullanıcı isterse)
-1. `pnpm install && pnpm dev` → http://localhost:5173 ile oyna
-2. CI ortamında: `pnpm test:e2e`, `pnpm test:mutation`, lighthouse
-3. `./deploy.sh <host> <domain>` ile VPS'e yayınla
-4. Marka araması (docs/trademark.md metodolojisi) — ticari lansman öncesi zorunlu
+## Next steps (optional)
+1. `pnpm install && pnpm dev` → play at http://localhost:5173
+2. In CI: `pnpm test:e2e`, `pnpm test:mutation`, Lighthouse
+3. Deploy to a VPS with `./deploy.sh <host> <domain>`
+4. Trademark search (docs/trademark.md methodology) — required before a commercial launch
