@@ -32,7 +32,7 @@ No installs, no accounts required to play — open the URL, click PLAY, drift.
 ## Quickstart
 
 ```bash
-git clone <this-repo>
+git clone https://github.com/gokhanatar/aeon-io.git
 cd aeon-io
 pnpm install
 pnpm dev
@@ -125,3 +125,7 @@ MVP scope but architecturally anticipated.
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+## Author
+
+Built by [Gökhan Alp Atar](https://github.com/gokhanatar) (Denix Studio), with AI-assisted development.
